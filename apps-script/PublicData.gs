@@ -16,6 +16,8 @@
  *     details, sheet links, sync log or dashboard passwords.
  *   - Crises are sent as chapter and status only (for the open-crisis count).
  *   - Project numbers are sent as they are (they are totals, not names).
+ *   - The Aftercare Beats summary (chapter totals and SSG group names) is sent
+ *     as it is: it holds no youth names.
  *   It can only read. Every save still needs the access key.
  *
  * The access key never leaves this script. The add-on finds it itself by
@@ -119,6 +121,7 @@ function publicData_(d) {
     asOf: d.asOf || '', chapters: arr(d.chapters), youth: youth, wingmen: wingmen, calendar: arr(d.calendar),
     interactions: interactions, uploads: uploads, crises: crises, crisisLog: [], legacyCrises: [],
     projects: arr(d.projects).map(function (r) { return { project: r.project, metric: r.metric, chapter: r.chapter, month: r.month, value: r.value, target: r.target }; }),
+    beats: d.beats || null,
     texts: d.texts || {}, cheers: arr(d.cheers), rules: arr(d.rules), config: d.config || {}, ageCounts: d.ageCounts || null,
     settings: settings
   };

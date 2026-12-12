@@ -402,7 +402,16 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background
 .bt-n{font:700 clamp(3.6rem,10vw,5.4rem)/1 var(--f-head);letter-spacing:-.03em;color:var(--ink)}
 .bt-c{font:700 1.15rem var(--f-body);color:var(--ink)}.bt-s{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}.bt-sub{color:var(--ink-2);font-size:.92rem}
 .bt-go{margin-top:10px;display:inline-flex;align-items:center;gap:4px;font-weight:800;color:var(--accent)}
-.tottiles{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:900px){.tottiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tottiles{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:900px){.tottiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tottiles.t5{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.tot.tbtn{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;transition:transform .12s,box-shadow .12s}.tot.tbtn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.08)}.tot.tbtn:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.tot .tgo{font-style:normal;font-weight:700;font-size:.8rem;color:var(--c);margin-top:8px;display:inline-flex;align-items:center;gap:4px}.tot .tgo svg{width:14px;height:14px}
+.dr.wide{width:min(1040px,96vw)}@media(max-width:899px){.dr.wide{width:auto}}.dr-b{padding:16px 22px 28px}.dr-b h3{margin:20px 0 8px}
+.bdt table{min-width:100%}.bdt th[scope=row]{text-align:left;font-weight:700}.bdt .tot-row th,.bdt .tot-row td{font-weight:800;border-top:2px solid var(--line)}
+.msel{position:relative}.msel summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-weight:600}
+.msel summary::-webkit-details-marker{display:none}.msel[open] summary{border-color:var(--ink)}
+.msel-p{position:absolute;z-index:40;top:calc(100% + 6px);left:0;min-width:240px;max-height:340px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 14px 34px rgba(0,0,0,.16);display:flex;flex-direction:column}
+.msel-p label{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:8px;cursor:pointer;min-height:40px}.msel-p label:hover{background:var(--canvas)}.msel-p input{width:18px;height:18px;accent-color:var(--red)}
+.msel-all{font-weight:700;border-bottom:1px solid var(--line);margin-bottom:4px}.msel-done{margin-top:6px;align-self:flex-end}
 .tot{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px 16px 22px;display:flex;flex-direction:column}
 .tot::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--c)}
 .tot span{font-weight:800;color:var(--ink-2);font-size:.85rem}.tot b{font:700 clamp(2.4rem,7vw,3.4rem)/1.05 var(--f-head);margin:4px 0 2px;color:var(--ink)}.tot small{color:var(--ink-2);font-size:.85rem}
@@ -882,7 +891,7 @@ if(!SET.pw)SET.pw={};if(!SET.pw.midfield)SET.pw.midfield="d91933ce34c788048190c9
 if(SET.title==="Aftercare")SET.title="One Big Aftercare";if(!Array.isArray(SET.blocks))SET.blocks=[];if(!Array.isArray(SET.pages))SET.pages=[];
 if(!SET.pw)SET.pw={};if(SET.adminHash&&!SET.pw.admin)SET.pw.admin=SET.adminHash;
 let TG=Object.assign({},SNAP.targets,store.get(KEY+".tg",{}));if(TG.att==null)TG.att=60;
-let S=Object.assign({month:CUR,base:"all",tab:"ac",role:"frontline",chapter:"all",wmChap:"all",wmShown:20,adm:"data",at:"my",tpScope:"all",fm:CUR},store.get(KEY+".s",{}));
+let S=Object.assign({month:CUR,base:"all",tab:"ac",role:"frontline",chapter:"all",chs:[],dist:"all",wmChap:"all",wmShown:20,adm:"data",at:"my",tpScope:"all",fm:CUR},store.get(KEY+".s",{}));
 if(!MONTHS.includes(S.month))S.month=CUR;if(S.fm!=="all"&&!MONTHS.includes(S.fm))S.fm=CUR;
 if(S.chapter!=="all"&&!D.chapters.includes(S.chapter))S.chapter="all";
 if(QP.get("chapter")&&D.chapters.includes(QP.get("chapter"))){S.chapter=QP.get("chapter");S.role="frontline"}
@@ -891,9 +900,27 @@ const DIRECT=!!(QP.get("chapter")&&D.chapters.includes(QP.get("chapter")))||QP.g
 let CFG=Object.assign({url:"",key:"",adminKey:"",auto:5,save:true},store.get(KEY+".cfg",{}));
 if(QP.get("api")&&QP.get("key")){CFG.url=QP.get("api");CFG.key=QP.get("key");store.set(KEY+".cfg",CFG);try{history.replaceState(null,"",location.pathname+(QP.get("view")?"?view="+QP.get("view"):""))}catch(e){}}
 let LOCAL=store.get(KEY+".uploads",[]), GONE=store.get(KEY+".gone",[]);
-const saveS=()=>store.set(KEY+".s",{fm:S.fm,month:S.month,base:S.base,tab:S.tab,chapter:S.chapter,role:S.role==="admin"?"midfield":S.role,at:S.at,tpScope:S.tpScope});
+if(!Array.isArray(S.chs))S.chs=[];if(!S.dist)S.dist="all";
+const saveS=()=>store.set(KEY+".s",{fm:S.fm,month:S.month,base:S.base,tab:S.tab,chapter:S.chapter,chs:S.chs,dist:S.dist,role:S.role==="admin"?"midfield":S.role,at:S.at,tpScope:S.tpScope});
 const saveSet=()=>store.set(KEY+".set",SET);
-const scopeCh=()=>S.chapter&&S.chapter!=="all"?S.chapter:null;
+/* Districts (E1 mastersheet 2026-27). Midfield and Admin can filter by district and by several chapters at once. */
+const DISTRICTS=[{id:"8",lead:"Parvathi",chs:["Bangalore","Chennai","Cochin","Coimbatore","Mysore","Trivandrum"]},{id:"9",lead:"Faagun",chs:["Hyderabad","Vijayawada"]},{id:"10",lead:"Saurabh",chs:["Ahmedabad","Mumbai","Nagpur","Pune"]},{id:"11",lead:"Afsar",chs:["Chandigarh","Delhi","Lucknow"]}];
+const distOf=ch=>{const d=DISTRICTS.find(x=>x.chs.includes(ch));return d?d.id:""};
+const distName=id=>{const d=DISTRICTS.find(x=>x.id===id);return d?`${d.lead}, District ${d.id}`:""};
+/* the chapters in view: null means every chapter. Frontline keeps its single chapter picker. */
+function scopeList(){if(S.role==="frontline")return S.chapter&&S.chapter!=="all"?[S.chapter]:null;
+  const fd=S.dist&&S.dist!=="all",fc=(S.chs||[]).length;if(!fd&&!fc)return null;
+  let l=D.chapters.slice();if(fd)l=l.filter(c=>distOf(c)===S.dist);if(fc)l=l.filter(c=>S.chs.includes(c));return l}
+const scopeCh=()=>{const l=scopeList();return l&&l.length===1?l[0]:null};
+const scopeArg=()=>{const l=scopeList();return !l?null:l.length===1?l[0]:l};
+const inL=(o,c)=>!o||(Array.isArray(o)?o.includes(c):o===c);
+function scopeName(){const l=scopeList();if(!l)return "All chapters";if(l.length===1)return l[0];
+  const d=S.dist!=="all"&&!(S.chs||[]).length?distName(S.dist):"";return d||(l.length<=3?l.join(", "):`${l.length} chapters`)}
+/* Aftercare Beats: chapter totals and SSG groups. Live from the sheet when the backend sends them, otherwise this snapshot. */
+const BEATS_SNAPSHOT={"asOf":"2026-12-12","src":"snapshot","rows":[{"ch":"Ahmedabad","male":5,"female":8,"total":13,"studying":3,"working":2,"both":3,"looking":1,"notEngaged":4,"schN":3,"schRs":19000,"housN":6,"housRs":331500,"stipN":8,"stipRs":88500,"budget":439000,"wmMapped":0,"a1821":1,"a2225":6,"a26":6},{"ch":"Bangalore","male":23,"female":42,"total":65,"studying":19,"working":32,"both":5,"looking":2,"notEngaged":7,"schN":28,"schRs":1600143,"housN":20,"housRs":846900,"stipN":20,"stipRs":188100,"budget":2635143,"wmMapped":44,"a1821":7,"a2225":30,"a26":28},{"ch":"Chandigarh","male":0,"female":8,"total":8,"studying":1,"working":6,"both":1,"looking":0,"notEngaged":0,"schN":5,"schRs":140000,"housN":8,"housRs":462000,"stipN":6,"stipRs":272400,"budget":874400,"wmMapped":8,"a1821":0,"a2225":4,"a26":4},{"ch":"Chennai","male":22,"female":16,"total":38,"studying":9,"working":21,"both":6,"looking":0,"notEngaged":2,"schN":14,"schRs":708200,"housN":26,"housRs":1432500,"stipN":10,"stipRs":228000,"budget":2368700,"wmMapped":38,"a1821":2,"a2225":20,"a26":16},{"ch":"Cochin","male":30,"female":7,"total":37,"studying":12,"working":19,"both":2,"looking":2,"notEngaged":2,"schN":9,"schRs":425000,"housN":11,"housRs":776190,"stipN":9,"stipRs":249600,"budget":1450790,"wmMapped":35,"a1821":6,"a2225":22,"a26":9},{"ch":"Coimbatore","male":12,"female":0,"total":12,"studying":8,"working":0,"both":4,"looking":0,"notEngaged":0,"schN":5,"schRs":310000,"housN":9,"housRs":447000,"stipN":10,"stipRs":216000,"budget":973000,"wmMapped":12,"a1821":3,"a2225":8,"a26":1},{"ch":"Delhi","male":47,"female":15,"total":61,"studying":25,"working":18,"both":9,"looking":8,"notEngaged":2,"schN":33,"schRs":819546,"housN":32,"housRs":1612050,"stipN":34,"stipRs":833250,"budget":3264846,"wmMapped":61,"a1821":8,"a2225":23,"a26":30},{"ch":"Hyderabad","male":5,"female":0,"total":5,"studying":3,"working":1,"both":1,"looking":0,"notEngaged":0,"schN":2,"schRs":52000,"housN":2,"housRs":120000,"stipN":2,"stipRs":36000,"budget":208000,"wmMapped":5,"a1821":1,"a2225":4,"a26":0},{"ch":"Lucknow","male":8,"female":21,"total":29,"studying":14,"working":5,"both":5,"looking":3,"notEngaged":2,"schN":14,"schRs":519500,"housN":24,"housRs":1500000,"stipN":28,"stipRs":600000,"budget":2619500,"wmMapped":29,"a1821":5,"a2225":15,"a26":9},{"ch":"Mumbai","male":12,"female":8,"total":20,"studying":5,"working":6,"both":4,"looking":5,"notEngaged":0,"schN":12,"schRs":344731,"housN":8,"housRs":336000,"stipN":10,"stipRs":255000,"budget":935731,"wmMapped":19,"a1821":4,"a2225":12,"a26":4},{"ch":"Mysore","male":8,"female":2,"total":10,"studying":9,"working":0,"both":0,"looking":1,"notEngaged":0,"schN":8,"schRs":215500,"housN":6,"housRs":417000,"stipN":10,"stipRs":174000,"budget":806500,"wmMapped":10,"a1821":1,"a2225":9,"a26":0},{"ch":"Nagpur","male":6,"female":0,"total":6,"studying":0,"working":3,"both":2,"looking":1,"notEngaged":0,"schN":1,"schRs":50000,"housN":4,"housRs":182100,"stipN":6,"stipRs":111000,"budget":343100,"wmMapped":6,"a1821":1,"a2225":3,"a26":2},{"ch":"Pune","male":7,"female":0,"total":7,"studying":1,"working":3,"both":1,"looking":1,"notEngaged":1,"schN":0,"schRs":0,"housN":2,"housRs":63000,"stipN":5,"stipRs":63000,"budget":126000,"wmMapped":7,"a1821":0,"a2225":3,"a26":4},{"ch":"Trivandrum","male":2,"female":18,"total":20,"studying":9,"working":7,"both":2,"looking":2,"notEngaged":0,"schN":2,"schRs":105000,"housN":2,"housRs":120000,"stipN":5,"stipRs":120000,"budget":345000,"wmMapped":20,"a1821":5,"a2225":14,"a26":1},{"ch":"Vijayawada","male":10,"female":0,"total":10,"studying":3,"working":2,"both":1,"looking":4,"notEngaged":0,"schN":2,"schRs":65000,"housN":3,"housRs":84000,"stipN":7,"stipRs":76500,"budget":225500,"wmMapped":9,"a1821":2,"a2225":6,"a26":2}],"ssg":{"Ahmedabad":[],"Bangalore":[["Bangalore SSG 1",2],["Bangalore SSG 2",5],["Bangalore SSG 3",9],["Bangalore SSG 4",5],["Bangalore SSG 5",10],["Bangalore SSG 6",6],["Bangalore SSG 7",9],["Bangalore SSG 8",7]],"Chandigarh":[["Chandigarh SSG 1",1],["Chandigarh SSG 2",1],["Chandigarh SSG 3",1],["Chandigarh SSG 4",1],["Chandigarh SSG 5",1],["Chandigarh SSG 6",1],["Chandigarh SSG 7",1],["Chandigarh SSG 8",1]],"Chennai":[["Chennai SSG 1",38]],"Cochin":[["Cochin SSG 1",7],["Cochin SSG 2",8],["Cochin SSG 3",13],["Cochin SSG 4",9]],"Coimbatore":[["Coimbatore SSG 1",12]],"Delhi":[["SSG 1",12],["SSG 10",2],["SSG 2",3],["SSG 3",6],["SSG 4",4],["SSG 5",6],["SSG 6",3],["SSG 7",8],["SSG 8",8],["SSG 9",6]],"Hyderabad":[],"Lucknow":[["Lucknow SSG 1",8],["Lucknow SSG 2",8],["Lucknow SSG 3",8],["Lucknow SSG 4",5]],"Mumbai":[["Mumbai SSG 1",15],["Mumbai SSG 2",5]],"Mysore":[["Mysore SSG 1",10]],"Nagpur":[["Nagpur SSG 1",6]],"Pune":[["Pune SSG 1",3],["Pune SSG 2",2],["Pune SSG 3",2]],"Trivandrum":[["Trivandrum SSG 1",20]],"Vijayawada":[["Vijayawada SSG 1",9]]}};
+const beats=()=>D.beats&&Array.isArray(D.beats.rows)&&D.beats.rows.length?D.beats:BEATS_SNAPSHOT;
+const beatsRow=ch=>beats().rows.find(r=>r.ch===ch)||null;
+function ssgGroupsOf(ch){const g=(beats().ssg||{})[ch]||[];return{n:g.length,youth:sum(g.map(x=>+x[1]||0)),list:g}}
 const gated=()=>false;
 const pwn=v=>String(v||"").toLowerCase().replace(/\s+/g,"");
 function allUploads(){const ids=new Set(D.uploads.map(u=>u.id));return D.uploads.concat(LOCAL.filter(u=>!ids.has(u.id))).filter(u=>!GONE.includes(u.id))}
@@ -922,7 +949,7 @@ function applyPalette(){const p=palette();let el=$("#palStyle");if(!el){el=docum
 
 /* ---------- the numbers ---------- */
 function calc(month,base=S.base,only=null){
-  const act=D.wingmen.filter(w=>w.status==="Active"),ups=allUploads().filter(u=>u.month===month),chs=only?[only]:D.chapters;
+  const act=D.wingmen.filter(w=>w.status==="Active"),ups=allUploads().filter(u=>u.month===month),chs=only?(Array.isArray(only)?only:[only]):D.chapters;
   const hasBands=D.youth.some(y=>y[3]!=null&&y[3]!=="");
   const rows=chs.map(ch=>{
     const ys=D.youth.filter(y=>y[1]===ch),mapped=ys.filter(y=>y[2]).length,wms=act.filter(w=>w.chapter===ch);
@@ -934,17 +961,20 @@ function calc(month,base=S.base,only=null){
     ups.filter(u=>u.chapter===ch).forEach(u=>{
       if(u.type==="AC"){r.ac="held";r.pcAC=true;r.acPCd=true;u.wingmenPresent.forEach(n=>{if(r.wmNames.includes(n)&&!r.wmPresent.includes(n))r.wmPresent.push(n)})}
       else{r.ssg="held";r.pcSSG=true;r.ssgPCd=true;u.wingmenPresent.forEach(n=>{if(r.wmNames.includes(n)&&!r.ssgWm.includes(n))r.ssgWm.push(n)});r.ssgYouth+=u.youthPresent;r.ssgYouthRows+=u.youthRows}});
+    /* SSG groups: a chapter that held its SSG met in every one of its groups, and every youth in those groups counts as there unless PC attendance says otherwise */
+    const sg=ssgGroupsOf(ch);r.ssgGroups=sg.n;r.ssgGroupYouth=sg.youth;r.ssgMeet=r.ssg==="held"?Math.max(1,sg.n):0;
+    if(r.ssg==="held"&&!r.pcSSG&&sg.youth){r.ssgYouth=r.youth?Math.min(sg.youth,r.youth):sg.youth;r.ssgYouthEst=true}
     const codes=new Set(D.interactions.filter(i=>i.chapter===ch&&i.month===month&&i.happened!==false).map(i=>i.youth));
     r.ooCodes=[...codes].filter(c=>{if(base!=="mapped")return true;const y=D.youth.find(y=>y[0]===c);return y&&y[2]});
     r.oneone=r.ooCodes.length;
     r.wmPct=r.pcAC?pct(r.wmPresent.length,r.wmActive):null;
-    r.ssgWmPct=r.pcSSG?pct(r.ssgWm.length,r.wmActive):null;r.ssgYPct=r.pcSSG&&r.youth?pct(r.ssgYouth,r.youth):null;
+    r.ssgWmPct=r.pcSSG?pct(r.ssgWm.length,r.wmActive):null;r.ssgYPct=(r.pcSSG||r.ssgYouthEst)&&r.youth?pct(r.ssgYouth,r.youth):null;
     r.ooPct=r.den>0?pct(r.oneone,r.den):null;
     r.band=[0,1,2].map(b=>{const inb=ys.filter(y=>+y[3]===b&&(base!=="mapped"||y[2]));return{den:inb.length,got:inb.filter(y=>codes.has(y[0])).length}});
     r.ageCounts=(D.ageCounts&&D.ageCounts[ch])||null;r.hasBands=hasBands;
     return r});
   const n=rows.length,T={rows,n,hasBands};
-  T.ssgHeld=rows.filter(r=>r.ssg==="held").length;T.ssgSched=rows.filter(r=>r.ssg==="sched").length;T.ssgPct=pct(T.ssgHeld,n);
+  T.ssgHeld=rows.filter(r=>r.ssg==="held").length;T.ssgMeet=sum(rows.map(r=>r.ssgMeet));T.ssgGroups=sum(rows.map(r=>r.ssgGroups));T.ssgGroupYouth=sum(rows.map(r=>r.ssgGroupYouth));T.ssgEst=rows.some(r=>r.ssgYouthEst);T.ssgSched=rows.filter(r=>r.ssg==="sched").length;T.ssgPct=pct(T.ssgHeld,n);
   T.acHeld=rows.filter(r=>r.ac==="held").length;T.acSched=rows.filter(r=>r.ac==="sched").length;T.acChPct=pct(T.acHeld,n);
   T.wmAtt=sum(rows.map(r=>r.wmPresent.length));T.wmTot=sum(rows.map(r=>r.wmActive));T.wmPct=pct(T.wmAtt,T.wmTot);
   T.ssgWmAtt=sum(rows.map(r=>r.ssgWm.length));T.ssgWmPct=pct(T.ssgWmAtt,T.wmTot);T.ssgYAtt=sum(rows.map(r=>r.ssgYouth));T.ssgYTot=sum(rows.map(r=>r.youth));T.ssgYPct=pct(T.ssgYAtt,T.ssgYTot);T.pcCh=rows.filter(r=>r.pcAC).length;T.wmAttPC=sum(rows.filter(r=>r.pcAC).map(r=>r.wmPresent.length));T.wmTotPC=sum(rows.filter(r=>r.pcAC).map(r=>r.wmActive));
@@ -959,7 +989,7 @@ function mstat(ch,m,type){const key=type==="ac"?"acStatus":"ssgStatus";let s="no
   if(allUploads().some(u=>u.chapter===ch&&u.month===m&&u.type===(type==="ac"?"AC":"SSG")))s="held";return s}
 function strip(ch,type){const lbl=m=>MS(m).slice(0,1);return `<span class="strip2" role="img" aria-label="${esc(MONTHS.map(m=>{const s=mstat(ch,m,type);return MS(m)+": "+(s==="held"?"held":s==="sched"?"scheduled":"none")}).join(", "))}">${MONTHS.map(m=>{const s=mstat(ch,m,type);return `<span class="sqc"><i class="sq ${s==="none"?"":s} ${m===S.month?"now":""}" title="${MN(m)}: ${s==="held"?"held":s==="sched"?"scheduled":"none"}"></i><em class="${m===S.month?"on":""}">${lbl(m)}</em></span>`}).join("")}</span>`}
 const hasWingman=c=>D.youth.filter(y=>y[1]===c&&y[2]).length;
-const openCrises=ch=>D.crises.filter(c=>c.status!=="Closed"&&(!ch||c.chapter===ch));
+const openCrises=ch=>D.crises.filter(c=>c.status!=="Closed"&&inL(ch,c.chapter));
 
 const ruleOverrides=()=>{const o={};(SET.rules||[]).forEach(r=>o[r.key]=r);(D.rules||[]).forEach(r=>o[r.key]=r);return o};
 const localShare=()=>{const v=Number(D.config&&D.config.localShare||SET.localShare);return v>0&&v<=100?v:30};
@@ -996,11 +1026,24 @@ $("#themeBtn").addEventListener("click",()=>{theme=THEMES[(THEMES.indexOf(theme)
 function renderMctl(){
   $$("[data-mctl]").forEach(el=>{const nm=el.hasAttribute("data-nomonth");let f="";
     if(!nm)f+=`<label class="fl"><span>Month</span><select data-f="month">${MONTHS.map(m=>`<option value="${m}" ${m===S.month?"selected":""}>${MN(m)}${m===CUR?" (this month)":""}</option>`).join("")}</select></label>`;
-    f+=`<label class="fl"><span>Chapter</span><select data-f="chapter"><option value="all" ${S.chapter==="all"?"selected":""}>All chapters</option>${D.chapters.map(c=>`<option ${c===S.chapter?"selected":""}>${esc(c)}</option>`).join("")}</select></label>`;
+    const pool=D.chapters.filter(c=>S.dist==="all"||distOf(c)===S.dist),picked=(S.chs||[]).filter(c=>pool.includes(c));
+    const lbl=!picked.length?(S.dist==="all"?"All chapters":`All ${pool.length} in District ${S.dist}`):picked.length<=2?picked.join(", "):`${picked.length} chapters`;
+    f+=`<div class="fl"><span id="mselL">Chapters</span><details class="msel" ${MSEL_OPEN?"open":""}><summary aria-labelledby="mselL mselV"><span id="mselV">${esc(lbl)}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="msel-p" role="group" aria-label="Chapters to show"><label class="msel-all"><input type="checkbox" data-mc="__all" ${picked.length?"":"checked"}> ${S.dist==="all"?"All chapters":"All chapters in this district"}</label>${pool.map(c=>`<label><input type="checkbox" data-mc="${esc(c)}" ${picked.includes(c)?"checked":""}> ${esc(c)}</label>`).join("")}
+      <button type="button" class="btn msel-done" data-msel-done>Done</button></div></details></div>`;
+    f+=`<label class="fl"><span>District</span><select data-f="dist"><option value="all" ${S.dist==="all"?"selected":""}>All districts</option>${DISTRICTS.map(d=>`<option value="${d.id}" ${S.dist===d.id?"selected":""}>${esc(d.lead)}, District ${d.id}</option>`).join("")}</select></label>`;
     el.innerHTML=`<div class="card filters">${f}</div>`})}
+let MSEL_OPEN=false;
+document.addEventListener("change",e=>{const t=e.target.closest("[data-mc]");if(!t)return;const c=t.dataset.mc;MSEL_OPEN=true;
+  if(c==="__all")S.chs=[];else{const set=new Set(S.chs||[]);t.checked?set.add(c):set.delete(c);S.chs=D.chapters.filter(x=>set.has(x))}
+  saveS();renderAll();const m=$("details.msel input[data-mc='"+CSS.escape(c)+"']");m&&m.focus()});
+document.addEventListener("click",e=>{if(e.target.closest("[data-msel-done]")){MSEL_OPEN=false;$$("details.msel").forEach(d=>d.open=false);return}
+  if(MSEL_OPEN&&!e.target.closest("details.msel")){MSEL_OPEN=false;$$("details.msel").forEach(d=>d.open=false)}});
+document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("details.msel"))MSEL_OPEN=e.target.open},true);
 document.addEventListener("change",e=>{const t=e.target.closest("[data-f]");if(!t)return;
   if(t.dataset.f==="month"){S.month=t.value;saveS();renderAll()}
-  else if(t.dataset.f==="chapter"){S.chapter=t.value;saveS();renderAll()}});
+  else if(t.dataset.f==="chapter"){S.chapter=t.value;saveS();renderAll()}
+  else if(t.dataset.f==="dist"){S.dist=t.value;if(S.dist!=="all")S.chs=(S.chs||[]).filter(c=>distOf(c)===S.dist);saveS();renderAll()}});
 
 /* each view has its own colour: Frontline green, Midfield MAD red, Admin purple (unless Admin picked a colour of their own) */
 function applyRoleTheme(){const on=SET.pal==="mad"&&!SET.hex;document.documentElement.dataset.role=on?S.role:"";const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",on?({frontline:"#1A9461",midfield:"#D60034",admin:"#7E4B7B"})[S.role]||"#D60034":palette().red)}
@@ -1056,15 +1099,15 @@ function mtgRows(type){const k=type==="ssg"?{d:"ssgDate",s:"ssgStatus"}:{d:"acDa
   D.calendar.forEach(c=>{if(c[k.s])rows.push({ch:c.chapter,m:c.month,st:c[k.s],date:c[k.d]})});
   allUploads().filter(u=>u.type===(type==="ssg"?"SSG":"AC")).forEach(u=>{if(!rows.some(x=>x.ch===u.chapter&&x.m===u.month&&x.st==="Completed"))rows.push({ch:u.chapter,m:u.month,st:"Completed",date:u.date,pc:true})});return rows}
 function mtgMonths(type){return[...new Set([...mtgRows(type).map(x=>x.m),...dataMonths().filter(x=>x<=CUR)])].sort()}
-function mtgMonthly(type,only=null){const rows=mtgRows(type).filter(x=>!only||x.ch===only);return mtgMonths(type).map(m=>{const r=rows.filter(x=>x.m===m),d=r.filter(x=>x.st==="Completed");return{m,conducted:d.length,chapters:new Set(d.map(x=>x.ch)).size,scheduled:r.filter(x=>x.st==="Scheduled").length,postponed:r.filter(x=>x.st==="Postponed").length}})}
+function mtgMonthly(type,only=null){const rows=mtgRows(type).filter(x=>inL(only,x.ch));return mtgMonths(type).map(m=>{const r=rows.filter(x=>x.m===m),d=r.filter(x=>x.st==="Completed");return{m,conducted:d.length,chapters:new Set(d.map(x=>x.ch)).size,scheduled:r.filter(x=>x.st==="Scheduled").length,postponed:r.filter(x=>x.st==="Postponed").length}})}
 function mtgMatrix(type){const rows=mtgRows(type),ms=mtgMonths(type);return{ms,rows:D.chapters.map(ch=>({ch,cells:ms.map(m=>{const r=rows.filter(x=>x.ch===ch&&x.m===m);return{done:r.filter(x=>x.st==="Completed").length,sch:r.filter(x=>x.st==="Scheduled").length}})}))}}
-function ooMonthly(only=null){return dataMonths().filter(m=>m<=CUR).map(m=>{const T=calc(m,"all",only),n=D.interactions.filter(i=>i.month===m&&i.happened!==false&&(!only||i.chapter===only)).length;return{m,youth:T.ooN,pct:T.ooPct,conv:n}})}
+function ooMonthly(only=null){return dataMonths().filter(m=>m<=CUR).map(m=>{const T=calc(m,"all",only),n=D.interactions.filter(i=>i.month===m&&i.happened!==false&&(inL(only,i.chapter))).length;return{m,youth:T.ooN,pct:T.ooPct,conv:n}})}
 
 
 /* ===================== MEETING SCHEDULE ===================== */
 let SCHF="all";
 function scheduleItems(only){const t=today(),out=[];
-  ["ssg","ac"].forEach(type=>mtgRows(type).forEach(x=>{if(only&&x.ch!==only)return;const d=x.date||"",late=x.st==="Scheduled"&&d&&parseD(d)<t;
+  ["ssg","ac"].forEach(type=>mtgRows(type).forEach(x=>{if(!inL(only,x.ch))return;const d=x.date||"",late=x.st==="Scheduled"&&d&&parseD(d)<t;
     out.push({ch:x.ch,type,date:d,month:x.m,st:x.st,late,upcoming:x.st==="Scheduled"&&!late})}));return out}
 
 /* ===================== BREAKDOWN DRAWER (tap a big tile) ===================== */
@@ -1073,17 +1116,17 @@ const KIND={ac:{n:"Aftercare circle",c:"var(--green)",page:"meetings",tab:"ac"},
 function openDrawer(kind){DR=kind;DR_FOCUS=document.activeElement;drawDrawer()}
 function closeDrawer(){DR=null;drawDrawer();DR_FOCUS&&DR_FOCUS.focus&&DR_FOCUS.focus()}
 function drawDrawer(){const el=$("#drawerx");if(!DR){el.hidden=true;el.innerHTML="";document.body.classList.remove("noscroll");return}
-  const k=KIND[DR],m=S.month,T=calc(m,S.base,scopeCh()),isOO=DR==="oo",type=DR;
+  const k=KIND[DR],m=S.month,T=calc(m,S.base,scopeArg()),isOO=DR==="oo",type=DR;
   const p=DR==="ac"?T.acChPct:DR==="ssg"?T.ssgPct:T.ooPct,tg=DR==="ac"?TG.ac:DR==="ssg"?TG.ssg:TG.oneone,s=stat(p,tg);
   const rows=T.rows.slice().sort((a,b)=>{const v=r=>DR==="ssg"?(r.ssg==="held"?2:r.ssg==="sched"?1:0):DR==="ac"?(r.ac==="held"?2:r.ac==="sched"?1:0):(r.ooPct==null?-1:r.ooPct);return v(b)-v(a)||a.ch.localeCompare(b.ch)});
   const st=x=>x==="held"?pill("Held","good"):x==="sched"?pill("Scheduled","warn"):pill("Not yet","neutral");
-  let h=`<div class="dr-bg" id="drBg"></div><aside class="dr" role="dialog" aria-modal="true" aria-label="${esc(k.n)} breakdown"><div class="dr-h" style="--c:${k.c}"><button class="x" id="drX" type="button" aria-label="Close">&times;</button><span class="kick">${MN(m)}${scopeCh()?" \u00b7 "+esc(scopeCh()):""}</span><h2>${esc(k.n)}</h2><div class="dr-big">${fmtP(p)} <span>${pill(s.w,s.cls)}</span></div><p class="muted small" style="margin:0">Target ${tg}% of ${isOO?"youth":"chapters"}. ${DR==="ac"?`${T.acHeld} of ${T.n} chapters held a circle. Wingmen attended: ${T.wmAtt} of ${T.wmTot} (${fmtP1(T.wmPct)}). PC attendance is in for ${T.pcCh} of ${T.n} chapters.`:DR==="ssg"?`${T.ssgHeld} of ${T.n} chapters held one, ${T.ssgSched} more scheduled. Wingmen attended: ${T.ssgWmAtt} of ${T.wmTot} (${fmtP1(T.ssgWmPct)}). Youth attended: ${T.ssgYAtt} of ${T.ssgYTot} (${fmtP1(T.ssgYPct)}).`:`${T.ooN} of ${T.ooDen} youth had a conversation.`}</p></div><div class="dr-b">`;
+  let h=`<div class="dr-bg" id="drBg"></div><aside class="dr" role="dialog" aria-modal="true" aria-label="${esc(k.n)} breakdown"><div class="dr-h" style="--c:${k.c}"><button class="x" id="drX" type="button" aria-label="Close">&times;</button><span class="kick">${MN(m)} \u00b7 ${esc(scopeName())}</span><h2>${esc(k.n)}</h2><div class="dr-big">${fmtP(p)} <span>${pill(s.w,s.cls)}</span></div><p class="muted small" style="margin:0">Target ${tg}% of ${isOO?"youth":"chapters"}. ${DR==="ac"?`${T.acHeld} of ${T.n} chapters held a circle. Wingmen attended: ${T.wmAtt} of ${T.wmTot} (${fmtP1(T.wmPct)}). PC attendance is in for ${T.pcCh} of ${T.n} chapters.`:DR==="ssg"?`${T.ssgHeld} of ${T.n} chapters held one, ${T.ssgSched} more scheduled. Wingmen attended: ${T.ssgWmAtt} of ${T.wmTot} (${fmtP1(T.ssgWmPct)}). Youth attended: ${T.ssgYAtt} of ${T.ssgYTot} (${fmtP1(T.ssgYPct)}).`:`${T.ooN} of ${T.ooDen} youth had a conversation.`}</p></div><div class="dr-b">`;
   h+=`<h3>Chapter by chapter</h3><div class="tbl"><table class="rt" id="drT1"></table></div>`;
   h+=isOO?`<h3>Month by month</h3><div class="tbl"><table class="rt" id="drT2"></table></div>`:`<h3>Month by month: conducted and scheduled</h3><div class="tbl"><table class="rt" id="drT2"></table></div>`;
   h+=`<div class="btn-row" style="margin-top:14px"><button class="btn primary" type="button" id="drGo">Open the full ${esc(k.n)} page</button></div></div></aside>`;
   el.innerHTML=h;el.hidden=false;document.body.classList.add("noscroll");
-  htmlTable($("#drT1"),isOO?["Chapter","Youth reached","Share"]:DR==="ssg"?["Chapter","SSG this month","Wingmen attended","Youth attended"]:["Chapter","Circle this month","Wingmen attended"],rows.map(r=>isOO?[esc(r.ch),r.den?`${r.oneone} of ${r.den}`:"No Wingman",r.den?fmtP(r.ooPct):"\u2013"]:DR==="ssg"?[esc(r.ch),st(r.ssg)+(r.ssg==="sched"&&r.ssgDate?` <span class="small muted">${fmtDS(r.ssgDate)}</span>`:""),r.pcSSG?`${r.ssgWm.length} of ${r.wmActive} (${fmtP1(r.ssgWmPct)})`:"No PC data",r.pcSSG&&r.youth?`${r.ssgYouth} of ${r.youth} (${fmtP1(r.ssgYPct)})`:"No PC data"]:[esc(r.ch),st(r.ac),r.pcAC?`${r.wmPresent.length} of ${r.wmActive} (${fmtP1(r.wmPct)})`:"No PC data"]));
-  htmlTable($("#drT2"),isOO?["Month","Youth reached","Share","Conversations"]:["Month","Conducted","Chapters","Scheduled","Postponed"],isOO?ooMonthly(scopeCh()).map(x=>[esc(MN(x.m)),String(x.youth),fmtP(x.pct),String(x.conv)]):mtgMonthly(type,scopeCh()).map(x=>[esc(MN(x.m)),String(x.conducted),String(x.chapters),String(x.scheduled),String(x.postponed)]));
+  htmlTable($("#drT1"),isOO?["Chapter","Youth reached","Share"]:DR==="ssg"?["Chapter","SSG this month","SSG groups met","Wingmen attended","Youth attended"]:["Chapter","Circle this month","Wingmen attended"],rows.map(r=>isOO?[esc(r.ch),r.den?`${r.oneone} of ${r.den}`:"No Wingman",r.den?fmtP(r.ooPct):"\u2013"]:DR==="ssg"?[esc(r.ch),st(r.ssg)+(r.ssg==="sched"&&r.ssgDate?` <span class="small muted">${fmtDS(r.ssgDate)}</span>`:""),`${r.ssgMeet} of ${r.ssgGroups}`,r.pcSSG?`${r.ssgWm.length} of ${r.wmActive} (${fmtP1(r.ssgWmPct)})`:"No PC data",(r.pcSSG||r.ssgYouthEst)&&r.youth?`${r.ssgYouth} of ${r.youth} (${fmtP1(r.ssgYPct)})${r.ssgYouthEst?" from SSG groups":""}`:"No PC data"]:[esc(r.ch),st(r.ac),r.pcAC?`${r.wmPresent.length} of ${r.wmActive} (${fmtP1(r.wmPct)})`:"No PC data"]));
+  htmlTable($("#drT2"),isOO?["Month","Youth reached","Share","Conversations"]:["Month","Conducted","Chapters","Scheduled","Postponed"],isOO?ooMonthly(scopeArg()).map(x=>[esc(MN(x.m)),String(x.youth),fmtP(x.pct),String(x.conv)]):mtgMonthly(type,scopeArg()).map(x=>[esc(MN(x.m)),String(x.conducted),String(x.chapters),String(x.scheduled),String(x.postponed)]));
   $("#drX").onclick=$("#drBg").onclick=closeDrawer;$("#drGo").onclick=()=>{const pg=k.page;if(k.tab)S.tab=k.tab;saveS();closeDrawer();go(pg);renderAll()};
   setTimeout(()=>{const x=$("#drX");x&&x.focus()},30)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&DR)closeDrawer()});
@@ -1091,17 +1134,17 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-drawer]");
 document.addEventListener("keydown",e=>{const t=e.target.closest&&e.target.closest("[data-drawer]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openDrawer(t.dataset.drawer)}});
 
 
-function yearTiles(){const first=dataMonths()[0],ssg=mtgRows("ssg").filter(x=>x.st==="Completed"&&x.m<=CUR).length,ac=mtgRows("ac").filter(x=>x.st==="Completed"&&x.m<=CUR).length;
-  const ints=D.interactions.filter(i=>i.happened!==false&&i.month<=CUR),uy=new Set(ints.map(i=>i.youth)).size,tot=D.youth.length,since=first?"since "+MS(first):"";
-  const K=[[ssg,"SSG meetings held",since,"var(--red)"],[ac,"Aftercare circles held",since,"var(--green)"],[uy,"Youth reached",`${fmtP1(pct(uy,tot))} of ${tot} youth, ${since}`,"var(--purple)"],[ints.length,"Conversations logged",since,"var(--ink)"]];
+function yearTiles(sc=null){const first=dataMonths()[0],ssgRows=mtgRows("ssg").filter(x=>x.st==="Completed"&&x.m<=CUR&&inL(sc,x.ch)),ssg=sum(ssgRows.map(x=>Math.max(1,ssgGroupsOf(x.ch).n))),ac=mtgRows("ac").filter(x=>x.st==="Completed"&&x.m<=CUR&&inL(sc,x.ch)).length;
+  const ints=D.interactions.filter(i=>i.happened!==false&&i.month<=CUR&&inL(sc,i.chapter)),uy=new Set(ints.map(i=>i.chapter+"|"+i.youth)).size,tot=D.youth.filter(y=>inL(sc,y[1])).length,since=first?"since "+MS(first):"";
+  const K=[[ssg,"SSG meetings held",`${ssgRows.length} chapter meeting day${ssgRows.length===1?"":"s"} across their SSG groups, ${since}`,"var(--red)"],[ac,"Aftercare circles held",since,"var(--green)"],[uy,"Youth reached",`${fmtP1(pct(uy,tot))} of ${tot} youth, ${since}`,"var(--purple)"],[ints.length,"Conversations logged",since,"var(--ink)"]];
   return `<div class="tottiles">${K.map(([n,l,s,c])=>`<div class="tot" style="--c:${c}"><span>${esc(l)}</span><b>${n}</b><small>${esc(s)}</small></div>`).join("")}</div>`}
 
 /* ===================== BIG TILES ===================== */
 function bigTiles(T){
-  const ints=D.interactions.filter(i=>i.month===S.month&&i.happened!==false&&(!scopeCh()||i.chapter===scopeCh())).length;
+  const ints=D.interactions.filter(i=>i.month===S.month&&i.happened!==false&&inL(scopeArg(),i.chapter)).length;
   const one=T.n===1,ch=`chapter${one?"":"s"}`;
   const K=[["ac",TXT("tp_ac"),T.acChPct,`${T.acHeld} of ${T.n} ${ch} held one`,TG.ac,[`Wingmen attended: <b>${T.wmAtt} of ${T.wmTot}</b> (${fmtP1(T.wmPct)})`,`${T.acSched} more scheduled`],"var(--green)","of chapters"],
-           ["ssg",TXT("tp_ssg"),T.ssgPct,`${T.ssgHeld} of ${T.n} ${ch} held one`,TG.ssg,[`Wingmen attended: <b>${T.ssgWmAtt} of ${T.wmTot}</b> (${fmtP1(T.ssgWmPct)})`,`Youth attended: <b>${T.ssgYAtt} of ${T.ssgYTot}</b> (${fmtP1(T.ssgYPct)})`,`${T.ssgSched} more scheduled`],"var(--red)","of chapters"],
+           ["ssg",TXT("tp_ssg"),T.ssgPct,`${T.ssgHeld} of ${T.n} ${ch} held one`,TG.ssg,[`SSG groups that met: <b>${T.ssgMeet} of ${T.ssgGroups}</b>`,`Wingmen attended: <b>${T.ssgWmAtt} of ${T.wmTot}</b> (${fmtP1(T.ssgWmPct)})`,`Youth attended: <b>${T.ssgYAtt} of ${T.ssgYTot}</b> (${fmtP1(T.ssgYPct)})${T.ssgEst?" *":""}`,`${T.ssgSched} more scheduled`],"var(--red)","of chapters"],
            ["oo",TXT("tp_oo"),T.ooPct,`${T.ooN} of ${T.ooDen} youth`,TG.oneone,[`${ints} conversation${ints===1?"":"s"} logged`],"var(--pd)","of youth"]];
   return `<div class="bigtiles">${K.map(([k,n,p,c,tg,xs,col,of])=>{const s=stat(p,tg);return `<div class="bt" role="button" tabindex="0" data-drawer="${k}" style="--c:${col}" aria-label="${n}: ${fmtP(p)} ${of}. Open breakdown"><span class="bt-k">${n}</span><b class="bt-n">${fmtP1(p)}</b><span class="bt-c">${c}</span>${meter(p,tg,s.c)}<span class="bt-s">${pill(s.w,s.cls)} <span class="small muted">Target ${tg}% ${of}</span></span><span class="bt-xs">${xs.map(x=>`<span class="bt-x">${x}</span>`).join("")}</span><span class="bt-go">See breakdown <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></div>`}).join("")}</div>`}
 /* ===================== THE THREE MONTHLY TARGETS, IN ONE BOX ===================== */
@@ -1109,8 +1152,8 @@ function targetsBox(T,m){
   const both=T.rows.filter(r=>r.ssg==="held"&&r.ac==="held").length,bothP=pct(both,T.n);
   const pA=T.wmAtt+T.ssgYAtt,pT=T.wmTot+T.ssgYTot,attP=pct(pA,pT),tMeet=Math.max(TG.ac,TG.ssg),pc=pace(m);
   const K=[
-    ["Chapters holding both meetings",bothP,tMeet,"var(--green)","of chapters hold an aftercare circle and an SSG meeting every month",`${both} of ${T.n} chapter${T.n===1?"":"s"} held both in ${MN(m)}`,[`Aftercare circle: ${T.acHeld} held, ${T.acSched} scheduled`,`SSG meeting: ${T.ssgHeld} held, ${T.ssgSched} scheduled`]],
-    ["Youth and Wingmen attending",attP,TG.att,"var(--red)","of youth and Wingmen attend the monthly circle and SSG",`${pA} of ${pT} attended`,[`Wingmen at the circle: ${T.wmAtt} of ${T.wmTot} (${fmtP1(T.wmPct)})`,`Youth at the SSG: ${T.ssgYAtt} of ${T.ssgYTot} (${fmtP1(T.ssgYPct)})`,`Counted from the PC attendance added so far`]],
+    ["Chapters holding both meetings",bothP,tMeet,"var(--green)","of chapters hold an aftercare circle and an SSG meeting every month",`${both} of ${T.n} chapter${T.n===1?"":"s"} held both in ${MN(m)}`,[`Aftercare circle: ${T.acHeld} held, ${T.acSched} scheduled`,`SSG meeting: ${T.ssgHeld} held (${T.ssgMeet} of ${T.ssgGroups} SSG groups met), ${T.ssgSched} scheduled`]],
+    ["Youth and Wingmen attending",attP,TG.att,"var(--red)","of youth and Wingmen attend the monthly circle and SSG",`${pA} of ${pT} attended`,[`Wingmen at the circle: ${T.wmAtt} of ${T.wmTot} (${fmtP1(T.wmPct)})`,`Youth at the SSG: ${T.ssgYAtt} of ${T.ssgYTot} (${fmtP1(T.ssgYPct)})`,T.ssgEst?"Youth: PC attendance where added, otherwise every youth in the SSG groups that met":"Counted from the PC attendance added so far"]],
     ["Youth with one-on-one mentoring",T.ooPct,TG.oneone,"var(--purple-deep)","of youth get one-on-one mentoring support every month",`${T.ooN} of ${T.ooDen} youth had a conversation with their Wingman`,[T.ooNeed?`${T.ooNeed} more youth to reach the target`:"Target reached this month"]]];
   return `<div class="tgbox"><div class="tgbox-h"><b>This month against the monthly targets</b><span>${MN(m)}${pc?` · day ${pc.d} of ${pc.dim}`:""}</span></div><div class="tgbox-g">${K.map(([n,p,tg,col,goal,c,xs])=>{const s=stat(p,tg);
     return `<div class="tgc" style="--c:${col}"><span class="tgc-k">${esc(n)}</span><b class="tgc-n" style="color:${s.c}">${fmtP1(p)}</b><span class="tgc-goal">Target ${tg}% ${esc(goal)}</span>${meter(p,tg,s.c)}<span class="tgc-c">${esc(c)}</span><span>${pill(s.w,s.cls)}</span><ul class="tgc-x">${xs.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`}).join("")}</div></div>`}
@@ -1128,7 +1171,7 @@ function consMonth(m,only){
   const T=calc(m,"all",only),byCh={};T.rows.forEach(r=>byCh[r.ch]=r);
   const talks={};D.interactions.filter(i=>i.month===m&&i.happened!==false).forEach(i=>{talks[i.youth]=(talks[i.youth]||0)+1});
   const ys={};D.youth.forEach(y=>{const w=wmOfYouth(y);if(w)(ys[w.id]=ys[w.id]||[]).push(y)});
-  return D.wingmen.filter(w=>w.status==="Active"&&(!only||w.chapter===only)&&byCh[w.chapter]).map(w=>{
+  return D.wingmen.filter(w=>w.status==="Active"&&(inL(only,w.chapter))&&byCh[w.chapter]).map(w=>{
     const r=byCh[w.chapter],my=ys[w.id]||[];
     if(w.first&&String(w.first).slice(0,7)>m)return{w,st:"pre",youth:0,talks:0,need:0,reached:0,ac:"na",ssg:"na",oo:"na"};
     const ac=r.ac!=="held"?"na":r.wmPresent.includes(w.name)?"yes":r.pcAC?"no":"nopc";
@@ -1165,13 +1208,61 @@ function consBlock(m,only){
   <div class="cons-k"><div class="stat"><b style="color:${s.c}">${ok} of ${cnt.length}</b><span>Wingmen consistent (${fmtP1(okP)}) ${pill(s.w,s.cls)}</span></div>
   <div class="stat"><b>${pt}</b><span>partial: missed one thing</span></div><div class="stat"><b>${fl}</b><span>flagged: need a conversation</span></div>
   <div class="stat"><b>${none}</b><span>active Wingmen with no youth allocated</span></div></div>
-  ${only?"":`<h3 style="margin-top:18px">Chapter by chapter</h3><div class="tbl"><table class="rt">${th(C1)}<tbody>${chRows.map(r=>td(C1,r.map(x=>esc(x)))).join("")}</tbody></table></div>`}
+  ${typeof only==="string"?"":`<h3 style="margin-top:18px">Chapter by chapter</h3><div class="tbl"><table class="rt">${th(C1)}<tbody>${chRows.map(r=>td(C1,r.map(x=>esc(x)))).join("")}</tbody></table></div>`}
   <h3 style="margin-top:18px">Wingman by Wingman</h3><p class="small muted">Flagged Wingmen are listed first. Two flagged months in a row means a developmental conversation; three means an exit conversation.</p>
   <div class="tbl"><table class="rt">${th(C2)}<tbody>${wmRows.slice(0,6).map(wmTr).join("")}</tbody></table></div>${wmRows.length>6?`<details class="more" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Show all ${wmRows.length} Wingmen</summary><div class="tbl" style="margin-top:10px"><table class="rt">${th(C2)}<tbody>${wmRows.slice(6).map(wmTr).join("")}</tbody></table></div></details>`:""}</div>`}
 
-function totalTiles(){const wmAct=D.wingmen.filter(w=>w.status==="Active").length,mapped=D.youth.filter(y=>y[2]).length,oc=openCrises().length;
-  const K=[[D.youth.length,"Youth","active across "+D.chapters.length+" chapters","var(--purple)"],[wmAct,"Wingmen","active and ready to mentor","var(--green)"],[mapped,"Youth with a Wingman",fmtP(pct(mapped,D.youth.length))+" of all youth","var(--red)"],[oc,"Open crises",`${D.crises.length} this year`,"var(--ink)"]];
-  return `<div class="tottiles">${K.map(([n,l,s,c])=>`<div class="tot" style="--c:${c}"><span>${l}</span><b>${n}</b><small>${s}</small></div>`).join("")}</div>`}
+function totalTiles(sc=null){const chs=D.chapters.filter(c=>inL(sc,c)),ys=D.youth.filter(y=>inL(sc,y[1])),wmAct=D.wingmen.filter(w=>w.status==="Active"&&inL(sc,w.chapter)).length,mapped=ys.filter(y=>y[2]).length,oc=openCrises(sc).length,crAll=D.crises.filter(c=>inL(sc,c.chapter)).length;
+  const sg=chs.map(ssgGroupsOf),groups=sum(sg.map(g=>g.n)),gy=sum(sg.map(g=>g.youth));
+  const K=[["youth",ys.length,"Youth",`active across ${chs.length} chapter${chs.length===1?"":"s"}`,"var(--purple)"],["wm",wmAct,"Wingmen","active and ready to mentor","var(--green)"],["wm",mapped,"Youth with a Wingman",fmtP(pct(mapped,ys.length))+" of these youth","var(--red)"],["ssg",groups,"SSG groups",`${gy} youth placed in a group`,"var(--red-deep, #A8002A)"],["crisis",oc,"Open crises",`${crAll} this year`,"var(--ink)"]];
+  return `<div class="tottiles t5">${K.map(([k,n,l,s,c])=>`<button type="button" class="tot tbtn" data-bd="${k}" style="--c:${c}" aria-label="${esc(l)}: ${n}. See the breakdown"><span>${l}</span><b>${n}</b><small>${s}</small><em class="tgo">See breakdown ${svgI("right")}</em></button>`).join("")}</div>`}
+
+/* ===================== BREAKDOWN PANELS (tap a whole-programme tile) ===================== */
+let BD=null,BD_FOCUS=null;
+function openBD(k){BD=k;BD_FOCUS=document.activeElement;drawBD()}
+function closeBD(){BD=null;drawBD();BD_FOCUS&&BD_FOCUS.focus&&BD_FOCUS.focus()}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-bd]");if(t)openBD(t.dataset.bd)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&BD)closeBD()});
+const nfmt=n=>n==null||n===""?"–":Number(n).toLocaleString("en-IN");
+function bdTable(cols,rows,total){const th=`<thead><tr>${cols.map(c=>`<th scope="col">${c}</th>`).join("")}</tr></thead>`;
+  const tr=(r,cls)=>`<tr${cls?` class="${cls}"`:""}>${r.map((c,i)=>i===0?`<th scope="row" data-label="${esc(cols[0].replace(/<[^>]+>/g," "))}">${c}</th>`:`<td data-label="${esc(cols[i].replace(/<[^>]+>/g," "))}">${c}</td>`).join("")}</tr>`;
+  return `<div class="tbl bdt"><table class="rt">${th}<tbody>${rows.map(r=>tr(r)).join("")}${total?tr(total,"tot-row"):""}</tbody></table></div>`}
+function drawBD(){const el=$("#drawerx");if(!BD){if(!DR){el.hidden=true;el.innerHTML="";document.body.classList.remove("noscroll")}return}
+  const sc=scopeArg(),chs=D.chapters.filter(c=>inL(sc,c)),B=beats(),src=B.src==="live"?`Live from Aftercare Beats, ${fmtD(B.asOf)}`:`Aftercare Beats snapshot, ${fmtD(B.asOf)}. It turns live once the Beats summary is added to the master sheet's script.`;
+  let title="",col="var(--purple)",body="";
+  if(BD==="youth"){title="Youth";
+    const R=chs.map(c=>beatsRow(c)||{ch:c}),S1=k=>sum(R.map(r=>+r[k]||0));
+    const tot={total:S1("total"),male:S1("male"),female:S1("female"),budget:S1("budget"),mapped:S1("wmMapped")};
+    body+=`<div class="kpis k4"><div class="stat"><b>${nfmt(tot.total)}</b><span>youth in Aftercare Beats</span></div><div class="stat"><b>${nfmt(tot.male)} / ${nfmt(tot.female)}</b><span>male / female${tot.total-tot.male-tot.female>0?`, ${tot.total-tot.male-tot.female} not set`:""}</span></div><div class="stat"><b>${inr(tot.budget)}</b><span>annual budget FY 26-27</span></div><div class="stat"><b>${nfmt(tot.mapped)}</b><span>mapped to a Wingman (${fmtP(pct(tot.mapped,tot.total))})</span></div></div>`;
+    const ks=["male","female","total","studying","working","both","looking","notEngaged"],kb=["schN","schRs","housN","housRs","stipN","stipRs","budget"],ka=["a1821","a2225","a26"];
+    const money=k=>/Rs$|budget/.test(k);
+    const cell=(r,k)=>money(k)?(r[k]==null?"–":inr(r[k])):nfmt(r[k]);
+    const T=Object.fromEntries([...ks,...kb,"wmMapped",...ka].map(k=>[k,S1(k)]));
+    body+=`<h3>Youth and their status</h3>`+bdTable(["Chapter","Male","Female","Total","Studying","Working","Both","Looking for a job","Not engaged"],R.map(r=>[esc(r.ch),...ks.map(k=>cell(r,k))]),chs.length>1?["Total",...ks.map(k=>cell(T,k))]:null);
+    body+=`<h3>Annual budget FY 26-27</h3>`+bdTable(["Chapter","Scholarship (youth)","Scholarship","Housing (youth)","Housing","Stipend (youth)","Stipend","Total budget"],R.map(r=>[esc(r.ch),...kb.map(k=>cell(r,k))]),chs.length>1?["Total",...kb.map(k=>cell(T,k))]:null);
+    body+=`<h3>Wingman mapping and age</h3>`+bdTable(["Chapter","Wingman mapped","% mapped","Age 18–21","Age 22–25","Age 26+"],R.map(r=>[esc(r.ch),nfmt(r.wmMapped),r.total?fmtP(pct(r.wmMapped,r.total)):"–",...ka.map(k=>nfmt(r[k]))]),chs.length>1?["Total",nfmt(T.wmMapped),fmtP(pct(T.wmMapped,T.total||S1("total"))),...ka.map(k=>nfmt(T[k]))]:null);
+    body+=`<p class="small muted">${esc(src)} The dashboard's own youth count comes from MAD Connect, so it can differ by one or two while records catch up.</p>`}
+  else if(BD==="wm"){title="Wingmen";col="var(--green)";
+    const R=chs.map(c=>{const ys=D.youth.filter(y=>y[1]===c),wa=D.wingmen.filter(w=>w.chapter===c&&w.status==="Active").length,mp=ys.filter(y=>y[2]).length,b=beatsRow(c);return[c,wa,ys.length,mp,ys.length?pct(mp,ys.length):null,wa?Math.round(mp/wa*10)/10:null,b?b.wmMapped:null]});
+    const t=i=>sum(R.map(r=>+r[i]||0));
+    body+=`<div class="kpis k3"><div class="stat"><b>${t(1)}</b><span>active Wingmen</span></div><div class="stat"><b>${t(3)} of ${t(2)}</b><span>youth with a Wingman (${fmtP(pct(t(3),t(2)))})</span></div><div class="stat"><b>${t(1)?Math.round(t(3)/t(1)*10)/10:"–"}</b><span>youth per Wingman (aim: up to 5)</span></div></div>`;
+    body+=bdTable(["Chapter","Active Wingmen","Youth","Youth with a Wingman","% mapped","Youth per Wingman","Mapped in Beats"],R.map(r=>[esc(r[0]),r[1],r[2],r[3],r[4]==null?"–":fmtP(r[4]),r[5]==null?"–":r[5],nfmt(r[6])]),chs.length>1?["Total",t(1),t(2),t(3),fmtP(pct(t(3),t(2))),t(1)?Math.round(t(3)/t(1)*10)/10:"–",nfmt(t(6))]:null);
+    body+=`<p class="small muted">Wingmen and mapping come from MAD Connect. "Mapped in Beats" is the Wingman mapping column of the Aftercare Beats overview.</p>`}
+  else if(BD==="ssg"){title="SSG groups";col="var(--red)";const m=S.month,T=calc(m,S.base,sc);
+    const R=T.rows.map(r=>{const g=ssgGroupsOf(r.ch);return[r.ch,g.n,g.youth,r.ssg==="held"?pill("Held","good"):r.ssg==="sched"?pill("Scheduled","warn"):pill("Not yet","neutral"),r.ssgMeet,r.ssg==="held"?(r.pcSSG?`${r.ssgYouth} (PC)`:String(r.ssgYouth)):"–",g.list.map(x=>`${esc(x[0])} (${x[1]})`).join(", ")||'<span class="muted">No group names yet</span>']});
+    body+=`<div class="kpis k3"><div class="stat"><b>${T.ssgGroups}</b><span>SSG groups across ${T.n} chapter${T.n===1?"":"s"}</span></div><div class="stat"><b>${T.ssgMeet} of ${T.ssgGroups}</b><span>groups met in ${MN(m)}</span></div><div class="stat"><b>${T.ssgYAtt}</b><span>youth at an SSG in ${MN(m)}</span></div></div>`;
+    body+=bdTable(["Chapter","SSG groups","Youth in a group",`SSG in ${MS(m)}`,"Groups that met","Youth attended","Groups (youth in each)"],R,T.n>1?["Total",T.ssgGroups,T.ssgGroupYouth,`${T.ssgHeld} held`,T.ssgMeet,T.ssgYAtt,""]:null);
+    body+=`<p class="small muted">Groups come from the SSG Name column of each chapter tab in Aftercare Beats. When a chapter marks its SSG Completed, every group in that chapter counts as met and every youth in those groups counts as attended, unless PC attendance is added, which is used instead. ${esc(src)}</p>`}
+  else{title="Crises";col="var(--ink)";
+    const R=chs.map(c=>{const C=D.crises.filter(x=>x.chapter===c),o=C.filter(x=>x.status!=="Closed").length;return[c,o,C.length-o,C.length]}).filter(r=>r[3]||chs.length<=3);
+    const t=i=>sum(R.map(r=>r[i]));
+    body+=`<div class="kpis k3"><div class="stat"><b>${t(1)}</b><span>open now</span></div><div class="stat"><b>${t(2)}</b><span>closed</span></div><div class="stat"><b>${t(3)}</b><span>this year</span></div></div>`;
+    body+=R.length?bdTable(["Chapter","Open","Closed","This year"],R.map(r=>[esc(r[0]),r[1],r[2],r[3]]),R.length>1?["Total",t(1),t(2),t(3)]:null):empty("No crises logged for these chapters.");
+    body+=`<div class="btn-row" style="margin-top:14px"><button class="btn primary" type="button" data-go="crisis">Open the Crisis page</button></div>`}
+  el.innerHTML=`<div class="dr-bg" id="bdBg"></div><aside class="dr wide" role="dialog" aria-modal="true" aria-label="${esc(title)} breakdown"><div class="dr-h" style="--c:${col}"><button class="x" id="bdX" type="button" aria-label="Close">&times;</button><span class="kick">${esc(scopeName())}</span><h2>${esc(title)}: chapter by chapter</h2></div><div class="dr-b">${body}</div></aside>`;
+  el.hidden=false;document.body.classList.add("noscroll");
+  $("#bdX").onclick=$("#bdBg").onclick=closeBD;$$("#drawerx [data-go]").forEach(b=>b.addEventListener("click",()=>{BD=null;drawBD()}));
+  setTimeout(()=>{const x=$("#bdX");x&&x.focus()},30)}
 
 /* ===================== OVERVIEW ===================== */
 function overdue(){return D.calendar.flatMap(c=>[["Aftercare circle",c.acDate,c.acStatus],["SSG",c.ssgDate,c.ssgStatus]].filter(x=>x[2]==="Scheduled"&&x[1]&&daysUntil(x[1])<0).map(x=>({chapter:c.chapter,type:x[0],date:x[1],month:c.month})))}
@@ -1210,14 +1301,15 @@ function chapterBlock(T){
   const t=TG,mine=scopeCh(),nm=r=>r.ch+(mine===r.ch?" (you)":""),st=x=>x==="held"?pill("Held","good"):x==="sched"?pill("Scheduled","warn"):pill("Not yet","neutral");
   const row=(r,x,small)=>`<div class="tbar${x==="held"?"":" nd"}"><span>${r.ch===mine?"<b>"+esc(nm(r))+"</b>":esc(nm(r))}${small?` <span class="small muted">${small}</span>`:""}</span><span class="v">${st(x)}</span></div>`;
   return `<div class="grid g3"><div class="card"><h3>${esc(TXT("tp_ac"))}</h3>${T.rows.map(r=>row(r,r.ac,r.pcAC?`Wingmen ${r.wmPresent.length}/${r.wmActive}`:"")).join("")}</div>
-   <div class="card"><h3>${esc(TXT("tp_ssg"))}</h3>${T.rows.map(r=>row(r,r.ssg,r.pcSSG?`Wingmen ${r.ssgWm.length}/${r.wmActive}, youth ${r.ssgYouth}/${r.youth}`:"")).join("")}</div>
+   <div class="card"><h3>${esc(TXT("tp_ssg"))}</h3>${T.rows.map(r=>row(r,r.ssg,r.pcSSG?`Wingmen ${r.ssgWm.length}/${r.wmActive}, youth ${r.ssgYouth}/${r.youth}`:r.ssgMeet?`${r.ssgMeet} group${r.ssgMeet===1?"":"s"}, youth ${r.ssgYouth}/${r.youth}`:"")).join("")}</div>
    <div class="card"><h3>${esc(TXT("tp_oo"))}: youth reached</h3>${T.rows.map(r=>tbar(nm(r),r.ooPct,t.oneone,r.den?`${r.oneone}/${r.den}`:"no Wingman")).join("")}</div></div>`}
 function aboutBlock(){return `<div class="section"><h2>How these numbers work</h2><details class="acc"><summary>Plain-language guide${CHEV}</summary><div class="acc-b"><ul class="list" style="gap:12px">
- <li><span class="ic info">1</span><span><b>SSG meetings.</b> A chapter counts as having held its SSG when the master sheet calendar marks one Completed in the month, or when its PC attendance was added. Target ${TG.ssg}% of chapters.</span></li>
+ <li><span class="ic info">1</span><span><b>SSG meetings.</b> A chapter counts as having held its SSG when the master sheet calendar marks one Completed in the month, or when its PC attendance was added. Target ${TG.ssg}% of chapters. Each chapter has one or more SSG groups (the SSG Name column in Aftercare Beats). When a chapter holds its SSG, every group counts as one meeting, and every youth in those groups counts as attended unless PC attendance is added.</span></li>
  <li><span class="ic info">2</span><span><b>Aftercare circle.</b> We count Wingmen marked present on the PC for the month's circle, out of all active Wingmen. A chapter with no PC data counts as nobody present yet. Target ${TG.ac}%.</span></li>
  <li><span class="ic info">3</span><span><b>One-on-ones.</b> Different youth who had a logged conversation with their Wingman in the month, out of all youth. Target ${TG.oneone}%. A youth counts once, however many conversations they had.</span></li>
  <li><span class="ic info">4</span><span><b>Points and top 3.</b> A chapter earns points each month: ${ruleList().filter(x=>x.active&&x.points>0).map(x=>`${x.points} for "${esc(x.name.toLowerCase())}"`).join(", ")}. Ranks follow points. Strong means three quarters of the points or more, On the way means 40% or more, Needs support means less. The rules are in the Points tab of the master sheet and in Admin, Points.</span></li>
- <li><span class="ic info">5</span><span><b>Where it comes from.</b> The master sheet (calendar), MAD Connect (youth, Wingmen, conversations), the crisis register, and PC attendance exports. Youth appear by code only.</span></li></ul></div></details></div>`}
+ <li><span class="ic info">5</span><span><b>Where it comes from.</b> The master sheet (calendar), MAD Connect (youth, Wingmen, conversations), the crisis register, PC attendance exports, and Aftercare Beats (gender, status, budget, age and SSG groups). Youth appear by code only.</span></li>
+ <li><span class="ic info">6</span><span><b>Districts.</b> ${DISTRICTS.map(d=>`District ${d.id} (${esc(d.lead)}): ${d.chs.join(", ")}`).join(". ")}.</span></li></ul></div></details></div>`}
 function renderOverview(){
   const m=S.month,t=TG;let h=blocksFor("home","top");
   const ONE=scopeCh();
@@ -1225,8 +1317,9 @@ function renderOverview(){
     const T=calc(m,S.base,ONE),r=T.rows[0],hl=healthOf(calc(m,"all",ONE).rows[0]),open=openCrises(ONE).length;
     const sm=x=>x==="held"?pill("Held","good"):x==="sched"?pill("Scheduled","warn"):pill("Not yet","neutral");
     const sw=stat(r.wmPct,t.ac),so=stat(r.ooPct,t.oneone);
+    h+=`<div class="section" style="margin-top:0"><h2>The whole programme in ${esc(ONE)}</h2><p class="lede">Tap a number to see the details.</p>${totalTiles(ONE)}</div>`;
     h+=`<div class="card"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="ring" style="border:0;padding:0;background:none">${ring(hl.pp?pct(hl.pe,hl.pp):0,hl.k==="good"?"var(--good)":hl.k==="warn"?"var(--warn)":"var(--bad)","",`${hl.pe}/${hl.pp}`)}</div><div style="flex:1;min-width:180px"><h2 style="font-size:1.5rem">${esc(r.ch)} ${pill(hl.w,hl.k)}</h2><p class="muted" style="margin:4px 0 0">${hl.pe} of ${hl.pp} points in ${MN(m)}.</p></div></div>
-      <div class="kpis k3" style="margin-top:14px"><div class="stat"><b style="font-size:1.2rem">${sm(r.ssg)}</b><span>SSG meeting${r.ssg==="sched"&&r.ssgDate?` on ${fmtDS(r.ssgDate)}`:""}${r.pcSSG?`. Wingmen attended ${r.ssgWm.length}/${r.wmActive}, youth ${r.ssgYouth}/${r.youth}`:""}</span></div>
+      <div class="kpis k3" style="margin-top:14px"><div class="stat"><b style="font-size:1.2rem">${sm(r.ssg)}</b><span>SSG meeting${r.ssg==="sched"&&r.ssgDate?` on ${fmtDS(r.ssgDate)}`:""}${r.ssgGroups?`. ${r.ssgMeet} of ${r.ssgGroups} SSG group${r.ssgGroups===1?"":"s"} met`:""}${r.pcSSG?`. Wingmen attended ${r.ssgWm.length}/${r.wmActive}, youth ${r.ssgYouth}/${r.youth}`:r.ssgYouthEst?`. Youth ${r.ssgYouth}/${r.youth} from the SSG groups`:""}</span></div>
       <div class="stat"><b style="font-size:1.2rem">${sm(r.ac)}</b><span>Aftercare circle${r.pcAC?`. Wingmen attended ${r.wmPresent.length}/${r.wmActive} (${fmtP1(r.wmPct)})`:""}</span></div>
       <div class="stat"><b>${r.oneone}/${r.den}</b><span>youth with a one-on-one (target ${t.oneone}%)</span></div></div>
       <div class="msg" style="margin-top:14px"><span class="ic info">\u2192</span><span><b>Next step</b>${esc(nextStep(calc(m,"all",ONE).rows[0],m))}</span></div>
@@ -1236,39 +1329,40 @@ function renderOverview(){
     h+=`<div class="section"><h2>Month by month in ${esc(ONE)}</h2><p class="lede">The dashed line is the target.</p>${trendBlock(ONE)}</div>`;
     h+=`<div class="section"><h2>Chapter by chapter</h2><p class="lede">How every chapter is doing in ${MN(m)}. Yours is marked.</p>${chapterBlock(calc(m))}</div>`;
   }else{
-    const T=calc(m),sSsg=stat(T.ssgPct,t.ssg),sAc=stat(T.wmPct,t.ac),sOo=stat(T.ooPct,t.oneone),p=pace(m);
-    h+=`<div class="section" style="margin-top:0"><h2>The whole programme</h2>${totalTiles()}</div>`;
-    h+=`<div class="section"><h2>Year so far</h2>${yearTiles()}</div>`;
+    const SC=scopeArg(),T=calc(m,S.base,SC),sSsg=stat(T.ssgPct,t.ssg),sAc=stat(T.wmPct,t.ac),sOo=stat(T.ooPct,t.oneone),p=pace(m);
+    if(SC&&!SC.length){$("#ovBody").innerHTML=empty("No chapters match these filters. Pick another district or chapter.");return}
+    h+=`<div class="section" style="margin-top:0"><h2>The whole programme${SC?` <span class="subtle">${esc(scopeName())}</span>`:""}</h2><p class="lede">Tap a number to see the chapter-by-chapter details.</p>${totalTiles(SC)}</div>`;
+    h+=`<div class="section"><h2>Year so far</h2>${yearTiles(SC)}</div>`;
     h+=`<div class="section">${targetsBox(T,m)}<h3>Each touchpoint in detail</h3><p class="lede">Tap a tile to see the chapter-by-chapter breakdown.</p>${bigTiles(T)}</div>`;
-    h+=consBlock(m,null);
+    h+=consBlock(m,SC);
     h+=leaderboard();
     h+=`<div class="section"><h2>Needs attention</h2><p class="lede">What is holding the numbers back right now. Tap one to open it.</p><div class="grid">${attention().map(a=>`<button type="button" class="flag ${a.k}" data-go="${a.go}"><span class="ic ${a.k==="good"?"good":a.k==="bad"?"bad":"warn"}">${a.k==="good"?"\u2713":"!"}</span><span><b>${esc(a.t)}</b><span class="d">${esc(a.d)}</span></span>${svgI("right")}</button>`).join("")}</div></div>`;
-    h+=`<div class="section"><h2>Month by month</h2><p class="lede">The dashed line is the target. Empty months have no data.</p>${trendBlock(null)}</div>`;
+    h+=`<div class="section"><h2>Month by month</h2><p class="lede">The dashed line is the target. Empty months have no data.</p>${trendBlock(SC)}</div>`;
     h+=`<div class="section"><h2>Chapter by chapter</h2>${chapterBlock(T)}</div>`;
   }
   $("#ovBody").innerHTML=h+blocksFor("home","bottom")+aboutBlock();drawPast()}
 
 /* ===================== MEETINGS ===================== */
 function renderMeetings(){
-  const only=scopeCh(),T=calc(S.month,S.base,only),t=S.tab,isAC=t==="ac",m=S.month;
+  const only=scopeArg(),T=calc(S.month,S.base,only),t=S.tab,isAC=t==="ac",m=S.month;
   $$("#mtgTabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
   const held=isAC?T.acHeld:T.ssgHeld,sch=isAC?T.acSched:T.ssgSched;
-  const od=overdue().filter(o=>(isAC?o.type==="Aftercare circle":o.type==="SSG")&&(!only||o.chapter===only)),np=noPCatt().filter(o=>o.type===t&&(!only||o.chapter===only));
+  const od=overdue().filter(o=>(isAC?o.type==="Aftercare circle":o.type==="SSG")&&(inL(only,o.chapter))),np=noPCatt().filter(o=>o.type===t&&(inL(only,o.chapter)));
   const sm=x=>x==="held"?pill("Held","good"):x==="sched"?pill("Scheduled","warn"):pill("Not yet","neutral");
   let h="";
-  if(only){const r=T.rows[0],s=isAC?r.ac:r.ssg;
+  if(typeof only==="string"){const r=T.rows[0],s=isAC?r.ac:r.ssg;
     h+=`<div class="kpis k4"><div class="stat"><b style="font-size:1.2rem">${sm(s)}</b><span>${isAC?"circle":"SSG"} in ${MS(m)}</span></div><div class="stat"><b>${isAC?(r.pcAC?`${r.wmPresent.length}/${r.wmActive}`:"\u2013"):(r.pcSSG?`${r.ssgWm.length}/${r.wmActive}`:"\u2013")}</b><span>Wingmen attended${isAC?(r.pcAC?` (${fmtP1(r.wmPct)})`:""):(r.pcSSG?` (${fmtP1(r.ssgWmPct)})`:"")}</span></div>${isAC?`<div class="stat"><b>${od.length}</b><span>still marked Scheduled, past date</span></div>`:`<div class="stat"><b>${r.pcSSG?`${r.ssgYouth}/${r.youth}`:"\u2013"}</b><span>youth attended${r.pcSSG?` (${fmtP1(r.ssgYPct)})`:""}</span></div>`}<div class="stat"><b>${np.length}</b><span>completed, not on the PC</span></div></div>`}
   else{const wmA=isAC?T.wmAtt:T.ssgWmAtt,wmP=isAC?T.wmPct:T.ssgWmPct;
     h+=`<div class="kpis k4"><div class="stat"><b>${held}/${T.n}</b><span>chapters held one in ${MS(m)} (${fmtP1(isAC?T.acChPct:T.ssgPct)})</span></div><div class="stat"><b>${sch}</b><span>scheduled, still to come</span></div><div class="stat"><b>${wmA}/${T.wmTot}</b><span>Wingmen attended (${fmtP1(wmP)})</span></div>${isAC?`<div class="stat"><b>${np.length}</b><span>completed, not on the PC</span></div>`:`<div class="stat"><b>${T.ssgYAtt}/${T.ssgYTot}</b><span>youth attended (${fmtP1(T.ssgYPct)})</span></div>`}</div>`;
     const pc=isAC?T.acChPct:T.ssgPct,tg=isAC?TG.ac:TG.ssg,s=stat(pc,tg);
     h+=`<div class="card" style="margin-top:14px"><h3>Chapters holding ${isAC?"an aftercare circle":"an SSG meeting"} ${pill(s.w,s.cls)}</h3><p class="small muted" style="margin:0">${fmtP1(pc)} of chapters in ${MN(m)}. Target ${tg}%, which is ${Math.ceil(tg/100*T.n)} of ${T.n}. ${T.pcCh?`PC attendance is in for ${T.pcCh} of ${T.n} chapters.`:"No PC attendance has been added for this month."}</p>${meter(pc,tg,s.c)}</div>`}
-  h+=`<div class="section"><h2>${only?"Your chapter":"Chapter by chapter"} <span class="subtle">${MN(m)}</span></h2><div class="legend"><span><i class="sq held"></i>Held</span><span><i class="sq sched"></i>Scheduled</span><span><i class="sq"></i>Nothing yet</span><span><i class="sq now"></i>Month picked</span></div><div class="tbl"><table class="rt" id="mtgTbl"></table></div></div>`;
+  h+=`<div class="section"><h2>${typeof only==="string"?"Your chapter":"Chapter by chapter"} <span class="subtle">${MN(m)}</span></h2><div class="legend"><span><i class="sq held"></i>Held</span><span><i class="sq sched"></i>Scheduled</span><span><i class="sq"></i>Nothing yet</span><span><i class="sq now"></i>Month picked</span></div><div class="tbl"><table class="rt" id="mtgTbl"></table></div></div>`;
   h+=`<div class="section grid g2"><div class="card"><h3>Marked Scheduled but the date has passed</h3>${od.length?`<ul class="list">${od.map(o=>`<li><span class="ic warn">!</span><span><b>${esc(o.chapter)}</b>${moChip(o.month)}<br><span class="small muted">Was due ${fmtD(o.date)}. Update the status.</span></span></li>`).join("")}</ul>`:empty("None. Every past meeting has a final status.")}</div>
    <div class="card"><h3>Completed, attendance not on the PC</h3>${np.length?`<ul class="list">${np.map(o=>`<li><span class="ic warn">!</span><span><b>${esc(o.chapter)}</b>${moChip(o.month)}<br><span class="small muted">Held ${fmtD(o.date)}</span></span></li>`).join("")}</ul>`:empty("None. All completed meetings are on the PC.")}</div></div>`;
   h+=`<div class="section"><h2>Meeting schedule</h2><p class="lede">Every circle and SSG meeting: what is coming up, what was held, and what needs its status updated.</p><div class="chips" id="schChips">${[["all","All"],["up","Upcoming"],["held","Held"],["late","Date passed"],["post","Postponed"]].map(([k,l])=>`<button type="button" class="chip" aria-pressed="${SCHF===k}" data-sf="${k}">${l}</button>`).join("")}</div><div class="tbl"><table class="rt" id="schTbl"></table></div></div>`;
   h+=`<div class="section"><h2>Month by month: conducted and scheduled</h2><p class="lede">How many ${isAC?"aftercare circles":"SSG meetings"} were held, and how many are still scheduled, in every month.</p><div class="tbl"><table class="rt" id="mmTbl"></table></div></div>
   <div class="section"><h2>Chapter by month</h2><p class="lede">Held and scheduled ${isAC?"circles":"meetings"} for each chapter.</p><div class="tbl"><table class="rt" id="mxTbl"></table></div></div>`;
-  const ups=allUploads().filter(u=>u.type===(isAC?"AC":"SSG")&&(!only||u.chapter===only)).sort((a,b)=>b.date.localeCompare(a.date));
+  const ups=allUploads().filter(u=>u.type===(isAC?"AC":"SSG")&&(inL(only,u.chapter))).sort((a,b)=>b.date.localeCompare(a.date));
   h+=`<div class="section"><h2>PC attendance received</h2>${ups.length?`<div class="tbl"><table class="rt" id="upTbl"></table></div>`:empty("No PC attendance added yet.")}</div>`;
   $("#mtgBody").innerHTML=h;
   htmlTable($("#mtgTbl"),["Chapter","This month",isAC?"Wingmen attended":"Wingmen and youth attended","Year so far"],T.rows.map(r=>{
@@ -1280,7 +1374,7 @@ function renderMeetings(){
     htmlTable($("#schTbl"),["Date","Chapter","Meeting","Status"],items.length?items.map(x=>[x.date?fmtD(x.date):`<span class="muted">${esc(MN(x.month))}</span>`,esc(x.ch),x.type==="ssg"?esc(TXT("tp_ssg")):esc(TXT("tp_ac")),x.st==="Completed"?pill("Held","good"):x.late?pill("Date passed. Update status","bad"):x.st==="Scheduled"?pill("Upcoming","warn"):pill(x.st,"neutral")]):[["\u2013","Nothing here","",""]]);
     $$("#schChips [data-sf]").forEach(b=>b.onclick=()=>{SCHF=b.dataset.sf;renderMeetings()})}
   htmlTable($("#mmTbl"),["Month","Conducted","Chapters that held one","Scheduled","Postponed"],mtgMonthly(t,only).map(x=>[esc(MN(x.m)),`<b>${x.conducted}</b>`,String(x.chapters),x.scheduled?pill(String(x.scheduled),"warn"):"0",x.postponed?pill(String(x.postponed),"bad"):"0"]));
-  {const M=mtgMatrix(t),rowsM=M.rows.filter(r=>!only||r.ch===only);htmlTable($("#mxTbl"),["Chapter",...M.ms.map(x=>MS(x)+" "+x.slice(2,4))],rowsM.map(r=>[esc(r.ch),...r.cells.map(c=>c.done||c.sch?`${c.done?pill(c.done+" held","good"):""}${c.sch?" "+pill(c.sch+" planned","warn"):""}`:"\u2013")]))}
+  {const M=mtgMatrix(t),rowsM=M.rows.filter(r=>inL(only,r.ch));htmlTable($("#mxTbl"),["Chapter",...M.ms.map(x=>MS(x)+" "+x.slice(2,4))],rowsM.map(r=>[esc(r.ch),...r.cells.map(c=>c.done||c.sch?`${c.done?pill(c.done+" held","good"):""}${c.sch?" "+pill(c.sch+" planned","warn"):""}`:"\u2013")]))}
   if(ups.length)htmlTable($("#upTbl"),["Chapter","Meeting date","Wingmen present",isAC?"Source":"Youth present","File"],ups.map(u=>[esc(u.chapter),fmtD(u.date),`${u.wingmenPresent.length} of ${u.wingmenRows}`,isAC?esc(u.origin||"PC export"):`${u.youthPresent} of ${u.youthRows}`,`<span class="small muted">${esc(u.file||"")}</span>${u.saved?"":" "+pill("Not saved to sheet","warn")}`]));
 }
 $("#mtgTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.tab=b.dataset.t;saveS();renderMeetings()}});
@@ -1296,27 +1390,27 @@ function ageBlock(T){
   return h+`</div>`}
 function drawAge(T){const t=$("#ageTbl");if(!t)return;htmlTable(t,["Chapter",...BANDS.map(b=>b+" years")],T.rows.map(r=>[esc(r.ch),...[0,1,2].map(b=>T.hasBands?`${r.band[b].got} of ${r.band[b].den}`:String(r.ageCounts?r.ageCounts[b]:0))]))}
 function renderOneOne(){
-  const only=scopeCh(),T=calc(S.month,S.base,only),m=S.month,s=stat(T.ooPct,TG.oneone),p=pace(m);
+  const only=scopeArg(),T=calc(S.month,S.base,only),m=S.month,s=stat(T.ooPct,TG.oneone),p=pace(m);
   $$("#baseTabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.b===S.base));
-  const ints=D.interactions.filter(i=>i.month===m&&i.happened!==false&&(!only||i.chapter===only));
+  const ints=D.interactions.filter(i=>i.month===m&&i.happened!==false&&(inL(only,i.chapter)));
   let h=`<div class="kpis k4"><div class="stat"><b>${T.ooN}</b><span>youth reached in ${MS(m)}</span></div><div class="stat"><b>${ints.length}</b><span>conversations logged</span></div><div class="stat"><b>${T.ooNeed}</b><span>more youth to reach ${TG.oneone}%</span></div><div class="stat"><b>${Math.round(sum(ints.map(i=>+i.hours||0))*10)/10}</b><span>hours logged</span></div></div>
-   <div class="card" style="margin-top:14px"><h3>${only?esc(only)+": youth":"Youth"} with a one-on-one ${pill(s.w,s.cls)}</h3><p class="small muted" style="margin:0">${fmtP(T.ooPct)}: ${T.ooN} of ${T.ooDen} ${S.base==="mapped"?"youth who have a Wingman":"youth"}. Target ${TG.oneone}%.${p?` Day ${p.d} of ${p.dim}.`:""}</p>${meter(T.ooPct,TG.oneone,s.c)}</div>`;
+   <div class="card" style="margin-top:14px"><h3>${typeof only==="string"?esc(only)+": youth":"Youth"} with a one-on-one ${pill(s.w,s.cls)}</h3><p class="small muted" style="margin:0">${fmtP(T.ooPct)}: ${T.ooN} of ${T.ooDen} ${S.base==="mapped"?"youth who have a Wingman":"youth"}. Target ${TG.oneone}%.${p?` Day ${p.d} of ${p.dim}.`:""}</p>${meter(T.ooPct,TG.oneone,s.c)}</div>`;
   h+=ageBlock(T);
-  if(!only)h+=`<div class="section grid g2"><div class="card"><h3>By chapter</h3>${T.rows.map(r=>tbar(r.ch,r.ooPct,TG.oneone,r.den?`${r.oneone}/${r.den}`:"no Wingman")).join("")}</div>
+  if(typeof only!=="string")h+=`<div class="section grid g2"><div class="card"><h3>By chapter</h3>${T.rows.map(r=>tbar(r.ch,r.ooPct,TG.oneone,r.den?`${r.oneone}/${r.den}`:"no Wingman")).join("")}</div>
    <div class="card"><h3>Who has a Wingman</h3><p class="small muted">Youth mapped to a Wingman in the master sheet. The rest cannot be reached yet.</p>${T.rows.map(r=>{const mp=pct(r.mapped,r.youth);return `<div class="tbar"><span>${esc(r.ch)}</span><span class="v">${r.mapped}/${r.youth}</span><div class="tr"><i style="width:${mp}%;background:${mp>=100?"var(--good)":mp>0?"var(--warn)":"var(--bad)"}"></i></div></div>`}).join("")}</div></div>`;
   else{const r=T.rows[0];h+=`<div class="card" style="margin-top:14px"><h3>Who has a Wingman</h3><p class="small muted" style="margin:0">${r.mapped} of ${r.youth} youth in ${esc(only)} are matched with a Wingman.</p>${meter(pct(r.mapped,r.youth),100,"var(--green)")}</div>`}
   const wk=[0,0,0,0,0];ints.forEach(i=>wk[Math.min(4,Math.floor((+i.date.slice(8,10)-1)/7))]++);
   h+=`<div class="section"><h2>Week by week</h2><div class="card"><div class="cols" style="height:130px" role="img" aria-label="${wk.join(", ")} conversations per week">${["1\u20137","8\u201314","15\u201321","22\u201328","29+"].map((l,i)=>`<div><span>${wk[i]}</span><i style="height:${wk[i]/Math.max(...wk,1)*80}%;background:var(--green)"></i><span>${l}</span></div>`).join("")}</div><p class="small muted" style="margin:8px 0 0">Conversations logged, by day of the month.</p></div></div>`;
   h+=`<div class="section"><h2>Month by month</h2><p class="lede">Youth reached and conversations logged in every month.</p><div class="tbl"><table class="rt" id="ooMo"></table></div></div>`;
   h+=`<div class="section"><h2>Conversations logged</h2>${ints.length?ints.slice().sort((a,b)=>b.date.localeCompare(a.date)).map((i,k)=>`<details class="item ${i.risk&&i.risk!=="No concern"?"bad":"good"}"><summary><span class="n">${k+1}</span><span><b>${esc(i.chapter)}, ${esc(i.youth)}</b><span class="pills"><span class="pill neutral">${fmtDS(i.date)}</span><span class="pill neutral">${esc(i.mode||"")}</span>${i.risk&&i.risk!=="No concern"?`<span class="pill bad">${esc(i.risk)}</span>`:`<span class="pill good">No concern</span>`}</span></span>${CHEV}</summary><div class="body"><div><h4>Wingman</h4><p>${esc(i.wingman||"Not recorded")}</p></div><div><h4>Topic</h4><p>${esc(i.topic||"\u2013")}</p></div><div><h4>Time and source</h4><p>${+i.hours?esc(i.hours)+" h. ":""}${esc(i.src||"")}</p></div></div></details>`).join(""):empty("No conversations logged in this month yet.")}</div>`;
-  h+=`<div class="section"><h2>Wingmen</h2><p class="lede">Active Wingmen with the youth mapped to them and what they logged in ${MS(m)}.</p><div class="toolbar"><label class="search"><span class="sr-only">Search Wingmen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="wmSearch" placeholder="Search a Wingman" value="${esc(WMQ)}"></label>${only?"":`<select id="wmChap" aria-label="Chapter" style="min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 14px;font-weight:800;font-size:16px;color:var(--ink)"><option value="all">All chapters</option>${[...new Set(D.wingmen.map(w=>w.chapter))].sort().map(c=>`<option ${S.wmChap===c?"selected":""}>${esc(c)}</option>`).join("")}</select>`}</div><div class="tbl"><table class="rt" id="wmTbl"></table></div><div id="wmMore"></div></div>`;
+  h+=`<div class="section"><h2>Wingmen</h2><p class="lede">Active Wingmen with the youth mapped to them and what they logged in ${MS(m)}.</p><div class="toolbar"><label class="search"><span class="sr-only">Search Wingmen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="wmSearch" placeholder="Search a Wingman" value="${esc(WMQ)}"></label>${typeof only==="string"?"":`<select id="wmChap" aria-label="Chapter" style="min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 14px;font-weight:800;font-size:16px;color:var(--ink)"><option value="all">All chapters</option>${[...new Set(D.wingmen.map(w=>w.chapter))].sort().map(c=>`<option ${S.wmChap===c?"selected":""}>${esc(c)}</option>`).join("")}</select>`}</div><div class="tbl"><table class="rt" id="wmTbl"></table></div><div id="wmMore"></div></div>`;
   $("#ooBody").innerHTML=h;drawAge(T);drawWingmen(ints);htmlTable($("#ooMo"),["Month","Youth reached","Share","Conversations"],ooMonthly(only).map(x=>[esc(MN(x.m)),String(x.youth),fmtP(x.pct),String(x.conv)]));
   $("#wmSearch").addEventListener("input",e=>{WMQ=e.target.value;S.wmShown=20;drawWingmen(ints)});
   const wc=$("#wmChap");wc&&wc.addEventListener("change",e=>{S.wmChap=e.target.value;S.wmShown=20;drawWingmen(ints)});
 }
 let WMQ="";
 function drawWingmen(ints){
-  const only=scopeCh(),q=WMQ.toLowerCase(),all=D.wingmen.filter(w=>(only?w.chapter===only:(S.wmChap==="all"||w.chapter===S.wmChap))&&(!q||(w.name+" "+w.chapter).toLowerCase().includes(q))).sort((a,b)=>a.chapter.localeCompare(b.chapter)||a.name.localeCompare(b.name));
+  const only=scopeArg(),q=WMQ.toLowerCase(),all=D.wingmen.filter(w=>(only?inL(only,w.chapter)&&(S.wmChap==="all"||w.chapter===S.wmChap):(S.wmChap==="all"||w.chapter===S.wmChap))&&(!q||(w.name+" "+w.chapter).toLowerCase().includes(q))).sort((a,b)=>a.chapter.localeCompare(b.chapter)||a.name.localeCompare(b.name));
   const shown=all.slice(0,S.wmShown);
   htmlTable($("#wmTbl"),["Wingman","Chapter","Youth mapped","Reached in "+MS(S.month),"Hours","Status"],shown.map(w=>{
     const mine=ints.filter(i=>norm(i.wingman)===norm(w.name)&&i.chapter===w.chapter),reached=new Set(mine.map(i=>i.youth)).size,hrs=sum(mine.map(i=>+i.hours||0));
@@ -1331,21 +1425,21 @@ $("#baseTabs").addEventListener("click",e=>{const b=e.target.closest("button");i
 function crisisMoney(c){const share=localShare(),locT=Math.round(c.need*share/100),madT=Math.max(0,c.need-locT);return{share,madT,locT,still:c.status==="Closed"?0:Math.max(0,locT-c.local)}}
 function crisisTotals(C){const x=C.map(crisisMoney);return{need:sum(C.map(c=>c.need)),madT:sum(x.map(m=>m.madT)),locT:sum(x.map(m=>m.locT)),raised:sum(C.map(c=>c.local)),still:sum(x.map(m=>m.still)),madIn:sum(C.map(c=>c.mad))}}
 function renderCrisis(){
-  const only=scopeCh(),MIN=S.role==="frontline",C=D.crises.filter(c=>!only||c.chapter===only),open=C.filter(c=>c.status!=="Closed"),tot=sum(C.map(c=>c.mad)),loc=sum(C.map(c=>c.local)),monthly=sum(C.map(c=>c.madMonthly));
+  const only=scopeArg(),MIN=S.role==="frontline",C=D.crises.filter(c=>inL(only,c.chapter)),open=C.filter(c=>c.status!=="Closed"),tot=sum(C.map(c=>c.mad)),loc=sum(C.map(c=>c.local)),monthly=sum(C.map(c=>c.madMonthly));
   const X=crisisTotals(C),sh=localShare();
   let h=`<div class="kpis k4"><div class="stat"><b>${open.length}</b><span>open</span></div><div class="stat"><b>${C.length-open.length}</b><span>closed</span></div><div class="stat"><b>${inr(X.madIn)}</b><span>one-time MAD support so far</span></div><div class="stat"><b>${inr(X.raised)}</b><span>raised locally so far</span></div></div>
    <div class="section"><h2>Money to raise locally</h2><p class="lede">${sh}% of each crisis amount is raised locally by the chapter.</p><div class="tottiles"><div class="tot m" style="--c:var(--ink)"><span>Total needed</span><b>${inr(X.need)}</b><small>all crises</small></div><div class="tot m" style="--c:var(--green)"><span>To raise locally (${sh}%)</span><b>${inr(X.locT)}</b><small>${inr(X.raised)} raised so far</small></div><div class="tot m" style="--c:var(--red)"><span>Still to raise locally</span><b>${inr(X.still)}</b><small>open crises only</small></div><div class="tot m" style="--c:var(--purple)"><span>MAD covers (${100-sh}%)</span><b>${inr(X.madT)}</b><small>MAD has put in ${inr(X.madIn)}</small></div></div>${(()=>{const by={};C.filter(c=>c.status!=="Closed").forEach(c=>{by[c.chapter]=(by[c.chapter]||0)+crisisMoney(c).still});const ks=Object.keys(by).filter(k=>by[k]>0);return ks.length?`<div class="tbl" style="margin-top:12px"><table class="rt" id="stillTbl"></table></div>`:""})()}</div>`;
-  if(!only&&!MIN){const byL={},byC={};C.forEach(c=>{const l=c.lvlConf||c.lvlRep||"?";byL[l]=(byL[l]||0)+1;byC[c.chapter]=(byC[c.chapter]||0)+1});
+  if(typeof only!=="string"&&!MIN){const byL={},byC={};C.forEach(c=>{const l=c.lvlConf||c.lvlRep||"?";byL[l]=(byL[l]||0)+1;byC[c.chapter]=(byC[c.chapter]||0)+1});
     h+=`<div class="section grid g2"><div class="card"><h3>By confirmed level</h3>${Object.keys(byL).sort().map(l=>`<div class="tbar"><span>${esc(l)}</span><span class="v">${byL[l]}</span><div class="tr"><i style="width:${byL[l]/C.length*100}%;background:${/L[45]/.test(l)?"var(--bad)":/L[23]/.test(l)?"var(--warn)":"var(--good)"}"></i></div></div>`).join("")||empty("No crises.")}</div>
     <div class="card"><h3>By chapter</h3>${Object.keys(byC).sort().map(c=>`<div class="tbar"><span>${esc(c)}</span><span class="v">${byC[c]}</span><div class="tr"><i style="width:${byC[c]/C.length*100}%;background:var(--purple-deep)"></i></div></div>`).join("")||empty("No crises.")}${monthly?`<p class="small muted">Monthly MAD support committed: ${inr(monthly)} a month.</p>`:""}</div></div>`}
-  h+=`<div class="section"><h2>${only?"Your chapter's crises":"Register"}</h2>${C.length?C.slice().sort((a,b)=>(a.status==="Closed")-(b.status==="Closed")||b.reported.localeCompare(a.reported)).map((c,i)=>{
+  h+=`<div class="section"><h2>${typeof only==="string"?"Your chapter's crises":"Register"}</h2>${C.length?C.slice().sort((a,b)=>(a.status==="Closed")-(b.status==="Closed")||b.reported.localeCompare(a.reported)).map((c,i)=>{
     const lv=c.lvlConf||c.lvlRep,cls=c.status==="Closed"?"good":/L[45]/.test(lv||"")?"bad":"warn",nd=c.next?daysUntil(c.next):null;
     if(MIN)return `<div class="item ${cls}" style="padding:14px 16px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(c.chapter)}${c.code?", "+esc(c.code):""}</b>${pill(c.status,c.status==="Closed"?"good":"warn")}${lv?pill(lv,cls==="bad"?"bad":"neutral"):""}</div><div class="kpis k3" style="margin-top:10px"><div><span class="subtle">One-time MAD support</span><br><b>${inr(c.mad)}</b></div><div><span class="subtle">Raised locally</span><br><b>${inr(c.local)}</b></div><div><span class="subtle">Next follow-up</span><br><b>${c.status!=="Closed"&&c.next?`${fmtDS(c.next)}${nd<0?" (overdue)":""}`:"\u2013"}</b></div></div></div>`;
     const ev=D.crisisLog.filter(l=>l.id===c.id).length,esc2=c.lvlRep&&c.lvlConf&&c.lvlRep!==c.lvlConf;
     return `<details class="item ${cls}" ${c.status!=="Closed"?"open":""}><summary><span class="n">${i+1}</span><span><b>${esc(c.chapter)}${c.code?", "+esc(c.code):""}</b><span class="pills">${pill(c.status,c.status==="Closed"?"good":"warn")}<span class="pill neutral">${esc(c.stage||"")}</span>${lv?pill(lv,cls==="bad"?"bad":"neutral"):""}${esc2?pill(`${c.lvlRep} to ${c.lvlConf}`,"warn"):""}${c.urgency?`<span class="pill neutral">${esc(c.urgency)}</span>`:""}</span></span>${CHEV}</summary>
     <div class="body"><div><h4>Type of help and risk</h4><p>${esc(c.help||"\u2013")}${c.at_risk?`<br>At risk: ${esc(c.at_risk)}`:""}</p></div>
     <div><h4>Money</h4><p>Total needed ${inr(c.need)}<br>To raise locally (${crisisMoney(c).share}%) ${inr(crisisMoney(c).locT)}<br>Raised locally ${inr(c.local)}${c.status!=="Closed"?`<br><b>Still to raise ${inr(crisisMoney(c).still)}</b>`:""}<br>MAD covers (${100-crisisMoney(c).share}%) ${inr(crisisMoney(c).madT)}. MAD put in ${inr(c.mad)}${c.madMonthly?`<br>MAD monthly ${inr(c.madMonthly)}`:""}</p></div>
-    <div><h4>Dates</h4><p>Started ${fmtD(c.started)}<br>Reported ${fmtD(c.reported)}${c.closed?`<br>Closed ${fmtD(c.closed)}`:""}${c.next&&c.status!=="Closed"?`<br>Next follow-up ${fmtD(c.next)} (${nd>0?`in ${nd} day${nd===1?"":"s"}`:nd===0?"today":`${-nd} days overdue`})`:""}<br>Updated ${fmtD(c.updated)}${c.by?" by "+esc(c.by):""}, ${ev} log entr${ev===1?"y":"ies"}</p></div></div></details>`}).join(""):empty(only?"No crises in your chapter.":"No crises in the register.")}</div>`;
+    <div><h4>Dates</h4><p>Started ${fmtD(c.started)}<br>Reported ${fmtD(c.reported)}${c.closed?`<br>Closed ${fmtD(c.closed)}`:""}${c.next&&c.status!=="Closed"?`<br>Next follow-up ${fmtD(c.next)} (${nd>0?`in ${nd} day${nd===1?"":"s"}`:nd===0?"today":`${-nd} days overdue`})`:""}<br>Updated ${fmtD(c.updated)}${c.by?" by "+esc(c.by):""}, ${ev} log entr${ev===1?"y":"ies"}</p></div></div></details>`}).join(""):empty(typeof only==="string"?"No crises in your chapter.":"No crises in the register.")}</div>`;
   if(!only&&!MIN)h+=`<div class="section"><h2>Earlier crisis log (master sheet)</h2>${D.legacyCrises.length?`<div class="tbl"><table class="rt" id="lgTbl"></table></div>`:empty("Nothing in the earlier log.")}</div>`;
   $("#crBody").innerHTML=h;
   {const t=$("#stillTbl");if(t){const by={};C.filter(c=>c.status!=="Closed").forEach(c=>{by[c.chapter]=(by[c.chapter]||0)+crisisMoney(c).still});htmlTable(t,["Chapter","Still to raise locally"],Object.keys(by).filter(k=>by[k]>0).sort().map(k=>[esc(k),`<b>${inr(by[k])}</b>`]))}}
@@ -1356,7 +1450,7 @@ let CHQ="",CHF="all",CHS="rank";
 const reached=r=>(r.ssg==="held"?1:0)+(r.ac==="held"?1:0)+(r.ooPct!=null&&r.ooPct>=TG.oneone?1:0);
 function renderChapters(){
   const m=S.month,Tb=calc(m,S.base),Ta=calc(m,"all"),rk=ranking(m),open={};D.crises.filter(c=>c.status!=="Closed").forEach(c=>open[c.chapter]=(open[c.chapter]||0)+1);
-  let items=Tb.rows.map((r,i)=>({r,a:Ta.rows[i],h:healthOf(Ta.rows[i]),pos:rk.findIndex(x=>x.r.ch===r.ch)+1,k:reached(Ta.rows[i])})).filter(x=>{if(scopeCh()&&x.r.ch!==scopeCh())return false;const q=CHQ.toLowerCase();if(q&&!x.r.ch.toLowerCase().includes(q))return false;
+  let items=Tb.rows.map((r,i)=>({r,a:Ta.rows[i],h:healthOf(Ta.rows[i]),pos:rk.findIndex(x=>x.r.ch===r.ch)+1,k:reached(Ta.rows[i])})).filter(x=>{if(!inL(scopeArg(),x.r.ch))return false;const q=CHQ.toLowerCase();if(q&&!x.r.ch.toLowerCase().includes(q))return false;
     if(CHF==="ach")return x.k>0;if(CHF==="none")return x.k===0;if(CHF==="nomap")return x.r.mapped===0;return true});
   items.sort((a,b)=>CHS==="name"?a.r.ch.localeCompare(b.r.ch):a.pos-b.pos);
   $("#chFilter").innerHTML=[["all","All"],["ach","Achievers"],["none","No target yet"],["nomap","No Wingman mapped"]].map(([k,l])=>`<button type="button" class="chip" aria-pressed="${CHF===k}" data-f="${k}">${l}</button>`).join("")+`<select id="chSort" aria-label="Sort cards" style="min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px;font-weight:700;color:var(--ink)"><option value="rank" ${CHS==="rank"?"selected":""}>Sort: rank</option><option value="name" ${CHS==="name"?"selected":""}>Sort: name</option></select>`;
@@ -2007,10 +2101,10 @@ function makeXlsx(sheets){
    ...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:sheetXml(s.rows)}))];
   return zipStore(f)}
 function exportSheets(){
-  const m=S.month,T=calc(m,"all",scopeCh()),A=calc(m,"all"),rk=ranking(m),pos=Object.fromEntries(rk.map((x,i)=>[x.r.ch,i+1]));
+  const m=S.month,T=calc(m,"all",scopeArg()),A=calc(m,"all"),rk=ranking(m),pos=Object.fromEntries(rk.map((x,i)=>[x.r.ch,i+1]));
   const sum1=[["Item","Value","Target","Note"],
-   ["Report",`${SET.title||"One Big Aftercare"}, ${MN(m)}${scopeCh()?", "+scopeCh():""}`,"",""],
-   ["SSG meetings: chapters that held one",T.ssgHeld,`${TG.ssg}%`,`${fmtP1(T.ssgPct)} of ${T.n} chapters. ${T.ssgSched} more scheduled.`],["SSG meetings: Wingmen attended",T.ssgWmAtt,"",`${fmtP1(T.ssgWmPct)} of ${T.wmTot} Wingmen`],["SSG meetings: youth attended",T.ssgYAtt,"",`${fmtP1(T.ssgYPct)} of ${T.ssgYTot} youth`],
+   ["Report",`${SET.title||"One Big Aftercare"}, ${MN(m)}, ${scopeName()}`,"",""],
+   ["SSG meetings: chapters that held one",T.ssgHeld,`${TG.ssg}%`,`${fmtP1(T.ssgPct)} of ${T.n} chapters. ${T.ssgSched} more scheduled.`],["SSG groups that met",T.ssgMeet,"",`${T.ssgGroups} SSG groups in these chapters`],["SSG meetings: Wingmen attended",T.ssgWmAtt,"",`${fmtP1(T.ssgWmPct)} of ${T.wmTot} Wingmen`],["SSG meetings: youth attended",T.ssgYAtt,"",`${fmtP1(T.ssgYPct)} of ${T.ssgYTot} youth`],
    ["Aftercare circle: chapters that held one",T.acHeld,`${TG.ac}%`,`${fmtP1(T.acChPct)} of ${T.n} chapters. ${T.acSched} more scheduled.`],["Aftercare circle: Wingmen attended",T.wmAtt,"",`${fmtP1(T.wmPct)} of ${T.wmTot} Wingmen. PC attendance in for ${T.pcCh} of ${T.n} chapters.`],
    ["One-on-ones: youth reached",T.ooN,`${TG.oneone}%`,`${fmtP(T.ooPct)} of ${T.ooDen} youth.`],
    ["Youth",sum(A.rows.map(r=>r.youth)),"",""],["Active Wingmen",A.wmTot,"",""],["Youth with a Wingman",sum(A.rows.map(r=>r.mapped)),"",""],["Open crises",openCrises().length,"",""]];
@@ -2069,7 +2163,7 @@ const SHAREABLE=["overview","meetings","oneone","crisis","chapters"];
 function renderHeads(){$$("[data-head]").forEach(el=>{const id=el.dataset.head,d=headData(id);el.innerHTML=`<div class="phtxt"><h1 id="h-${id}" tabindex="-1">${esc(d.h)}</h1><p>${esc(d.p)}</p>${d.list?`<div class="hl-t">${esc(d.lt||"")}</div><ul class="hlist">${d.list.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${d.show?`<p class="hshow">Showing: ${esc(d.show)}</p>`:""}</div>${SHAREABLE.includes(id)?shareMenuHtml():""}`});bindShare();
   const L=lockupParts(),title=SET.title||"One Big Aftercare";$("#docTitle").textContent=title;{const fn=$("#frName");fn&&(fn.innerHTML=`${L.small?`<small>${esc(L.small)}</small>`:""}<span>${esc(L.big)}</span>`);const fm=$("#frMis");fm&&(fm.textContent=TXT("mission_line"));const a=$("#ftName2");a&&(a.textContent=TXT("footer_name"));const b2=$("#ftOrg2");b2&&(b2.textContent=TXT("footer_org"))}$("#ftName").textContent=TXT("footer_name");$("#ftOrg").textContent=TXT("footer_org");
   {const bn=$("#bigName");bn&&(bn.innerHTML=`${L.small?`<small>${esc(L.small)}</small>`:""}<span>${esc(L.big)}</span>`)}
-  $("#docSub").textContent=`${ROLES[S.role]} view \u00b7 ${scopeCh()||"All chapters"}`;document.title=title+" dashboard"}
+  $("#docSub").textContent=`${ROLES[S.role]} view \u00b7 ${scopeName()}`;document.title=title+" dashboard"}
 
 /* ----- the footer box: who you are, and a way back to the landing page ----- */
 function renderRoleBox(){
