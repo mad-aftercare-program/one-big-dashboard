@@ -404,6 +404,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background
 .bt-go{margin-top:10px;display:inline-flex;align-items:center;gap:4px;font-weight:800;color:var(--accent)}
 .tottiles{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:900px){.tottiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tottiles.t5{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .tot.tbtn{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;transition:transform .12s,box-shadow .12s}.tot.tbtn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.08)}.tot.tbtn:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.tot .tin{font-style:normal;font-size:.78rem;font-weight:600;color:var(--ink-3);margin-top:10px;line-height:1.35}.tot .tin+.tgo{margin-top:4px}
 .tot .tgo{font-style:normal;font-weight:700;font-size:.8rem;color:var(--c);margin-top:8px;display:inline-flex;align-items:center;gap:4px}.tot .tgo svg{width:14px;height:14px}
 .dr.wide{width:min(1040px,96vw)}@media(max-width:899px){.dr.wide{width:auto}}.dr-b{padding:16px 22px 28px}.dr-b h3{margin:20px 0 8px}
 .bdt table{min-width:100%}.bdt th[scope=row]{text-align:left;font-weight:700}.bdt .tot-row th,.bdt .tot-row td{font-weight:800;border-top:2px solid var(--line)}
@@ -1232,8 +1233,8 @@ function consBlock(m,only){
 
 function totalTiles(sc=null){const chs=D.chapters.filter(c=>inL(sc,c)),ys=D.youth.filter(y=>inL(sc,y[1])),wmAct=D.wingmen.filter(w=>w.status==="Active"&&inL(sc,w.chapter)).length,mapped=ys.filter(y=>y[2]).length,oc=openCrises(sc).length,crAll=D.crises.filter(c=>inL(sc,c.chapter)).length;
   const sg=chs.map(ssgGroupsOf),groups=sum(sg.map(g=>g.n)),gy=sum(sg.map(g=>g.youth));
-  const K=[["youth",ys.length,"Youth",`active across ${chs.length} chapter${chs.length===1?"":"s"}`,"var(--purple)"],["wm",wmAct,"Wingmen","active and ready to mentor","var(--green)"],["wm",mapped,"Youth with a Wingman",fmtP(pct(mapped,ys.length))+" of these youth","var(--red)"],["ssg",groups,"SSG groups",`${gy} youth placed in a group`,"var(--red-deep, #A8002A)"],["crisis",oc,"Open crises",`${crAll} this year`,"var(--ink)"]];
-  return `<div class="tottiles t5">${K.map(([k,n,l,s,c])=>`<button type="button" class="tot tbtn" data-bd="${k}" style="--c:${c}" aria-label="${esc(l)}: ${n}. See the breakdown"><span>${l}</span><b>${n}</b><small>${s}</small><em class="tgo">See breakdown ${svgI("right")}</em></button>`).join("")}</div>`}
+  const K=[["youth",ys.length,"Youth",`active across ${chs.length} chapter${chs.length===1?"":"s"}`,"var(--purple)","Status \u00b7 Budget \u00b7 Wingman and age"],["wm",wmAct,"Wingmen","active and ready to mentor","var(--green)","Wingmen and mapping by chapter"],["wm",mapped,"Youth with a Wingman",fmtP(pct(mapped,ys.length))+" of these youth","var(--red)","Mapping by chapter"],["ssg",groups,"SSG groups",`${gy} youth placed in a group`,"var(--red-deep, #A8002A)","Groups and youth by chapter"],["crisis",oc,"Open crises",`${crAll} this year`,"var(--ink)","Open and closed by chapter"]];
+  return `<div class="tottiles t5">${K.map(([k,n,l,s,c,inside])=>`<button type="button" class="tot tbtn" data-bd="${k}" style="--c:${c}" aria-label="${esc(l)}: ${n}. See the breakdown: ${esc(inside)}"><span>${l}</span><b>${n}</b><small>${s}</small><em class="tin">${esc(inside)}</em><em class="tgo">See breakdown ${svgI("right")}</em></button>`).join("")}</div>`}
 
 /* ===================== BREAKDOWN PANELS (tap a whole-programme tile) ===================== */
 let BD=null,BD_FOCUS=null;
