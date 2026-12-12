@@ -550,8 +550,15 @@ input.pin{width:84px;min-height:44px;border:1.5px solid var(--line);border-radiu
 /* ================= view colours ================= */
 html[data-role="frontline"]{--red:#1A9461;--red-dark:#0F6E47;--accent:#1A9461;--accent-soft:#DDF0E6}
 html[data-role="admin"]{--red:#D60034;--red-dark:#B0002B;--accent:#D60034;--accent-soft:#FBE3E8}
-/* Midfield and Admin: one colour family, black and MAD red, so categories do not compete */
-html[data-role="midfield"],html[data-role="admin"]{--green:var(--red);--purple:var(--grey);--purple-deep:var(--grey);--pd:var(--grey);--red-deep:var(--grey)}
+/* Midfield and Admin: a calm, professional look. MAD red stays on the header, the logo and the "Aftercare" wordmark;
+   the content uses neutral slate and greys, with muted status colours only where they carry meaning. Dark mode keeps its own colours. */
+html[data-role="midfield"],html[data-role="admin"]{
+  --canvas:#F4F5F7;--surface:#FFFFFF;--surface-2:#EEF0F3;--line:#E1E5EA;--grey:#1F2933;--ink-2:#4A5563;--ink-3:#6B7684;
+  --green:#2B3A4A;--purple:#7A8796;--purple-deep:#2B3A4A;--pd:#2B3A4A;--red-deep:#7A8796;
+  --accent:#2B3A4A;--accent-soft:#E9EDF1;
+  --good:#2E7D5B;--good-soft:#E4F1EA;--warn:#9A6400;--warn-soft:#FAF0DA;--bad:#B42318;--bad-soft:#FBE8E6}
+html[data-role="midfield"] #main,html[data-role="admin"] #main,html[data-role="midfield"] #drawerx,html[data-role="admin"] #drawerx,html[data-role="midfield"] .sidenav,html[data-role="admin"] .sidenav,html[data-role="midfield"] .tabbar,html[data-role="admin"] .tabbar{--red:#2B3A4A;--red-dark:#1E2A36}
+html[data-role="midfield"] .bigname span,html[data-role="admin"] .bigname span{color:#D60034}
 @media (prefers-color-scheme:dark){html[data-role="frontline"]:not([data-theme="light"]){--accent:#5BC596;--accent-soft:#1D3328}html[data-role="admin"]:not([data-theme="light"]){--accent:#CEA4CC;--accent-soft:#33223A}}
 html[data-role="frontline"][data-theme="dark"]{--accent:#5BC596;--accent-soft:#1D3328}html[data-role="admin"][data-theme="dark"]{--accent:#CEA4CC;--accent-soft:#33223A}
 /* ================= Frontline shell: centred, green, bottom menu ================= */
@@ -880,7 +887,7 @@ const empty=t=>`<div class="empty">${esc(t)}</div>`;
 /* ---------- roles, settings, state ---------- */
 const ROLES={frontline:"Frontline",midfield:"Midfield",admin:"Admin"};
 const SECTIONS=[{id:"overview",icon:"grid"},{id:"meetings",icon:"calendar"},{id:"oneone",icon:"chat"},{id:"consistency",icon:"people"},{id:"crisis",icon:"shield"},{id:"chapters",icon:"flag"},{id:"admin",icon:"lock"}];
-const TITLES={overview:"Overview",meetings:"Circles & SSGs",oneone:"1-on-1 mentorship",consistency:"Wingman consistency",crisis:"Crisis",chapters:"Chapters",admin:"Admin"};
+const TITLES={overview:"Overview",meetings:"Circles & SSGs",oneone:"Youth 1-on-1 mentorship",consistency:"Wingman consistency",crisis:"Crisis",chapters:"Chapters",admin:"Admin"};
 const ATABS=[{id:"my",title:"Home",icon:"flag"},{id:"cp",title:"A chapter",icon:"map"},{id:"lb",title:"Leaders",icon:"trophy"},{id:"rc",title:"Reach it",icon:"target"},{id:"ch",title:"Cheers",icon:"chat"}];
 const DEFVIS={frontline:{my:1,cp:1,lb:1,rc:1,ch:1},midfield:{overview:1,meetings:1,oneone:1,consistency:1,crisis:1,chapters:1}};
 const PALS={mad:{n:"MAD Red",red:"#D60034",dark:"#B0002B",soft:"#FBE3E8",dk:"#FF4D6D",dks:"#3D2128"},
@@ -2172,7 +2179,7 @@ const IMG={"logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAABiCAYAAA
 function headData(id){const one=scopeCh(),where=scopeName(),tn=k=>TXT(k);return({
   overview:{h:one||TXT("mid_overview_title"),p:one?`${one}: meetings, Wingmen and one-on-ones, against the monthly targets.`:TXT("mid_overview_sub")},
   meetings:{h:"Circles and SSGs",p:"Aftercare circles (Wingmen) and SSG meetings (youth), chapter by chapter.",lt:"What you will see",list:["Month by month: how many were held and scheduled","Which chapters held theirs this month","Every meeting one by one, when you tap a number"],show:where},
-  oneone:{h:"One-on-one mentorship",p:"Weekly one-on-one conversations between Wingmen and youth.",lt:"What you will see",list:["How many youth had a one-on-one with their Wingman","Who has a Wingman, by chapter","Month on month, week by week, and every conversation logged"],show:where},
+  oneone:{h:"Youth one-on-one mentorship",p:"Weekly one-on-one conversations between Wingmen and youth.",lt:"What you will see",list:["How many youth had a one-on-one with their Wingman","Who has a Wingman, by chapter","Month on month, week by week, and every conversation logged"],show:where},
   consistency:{h:"Wingman consistency",p:"How each Wingman showed up this month: the aftercare circle, the SSG meeting and conversations with each of their youth.",lt:"What you will see",list:["How many Wingmen are consistent, partial or flagged","Chapter by chapter","Wingman by Wingman, with who needs a developmental or exit conversation"],show:where},
   crisis:{h:TXT("mid_crisis_title"),p:"Every crisis in the register.",lt:"What you will see",list:["How urgent each one is","What MAD has put in, and what is left to raise locally","Names and case notes stay in the register, not here"]},
   chapters:{h:TXT("mid_chapters_title"),p:"One card for every chapter.",lt:"What you will see",list:["Who is performing","Who is there","What the challenge is"]},
