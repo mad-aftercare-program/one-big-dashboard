@@ -550,7 +550,7 @@ input.pin{width:84px;min-height:44px;border:1.5px solid var(--line);border-radiu
 
 /* ================= view colours ================= */
 html[data-role="frontline"]{--red:#1A9461;--red-dark:#0F6E47;--accent:#1A9461;--accent-soft:#DDF0E6}
-html[data-role="admin"]{--red:#D60034;--red-dark:#B0002B;--accent:#D60034;--accent-soft:#FBE3E8}
+html[data-role="admin"]{--red:#7E4B7B;--red-dark:#5E355C;--accent:#7E4B7B;--accent-soft:#F0E3EF}
 /* Midfield and Admin: a calm, professional look. MAD red stays on the header, the logo and the "Aftercare" wordmark;
    the content uses neutral slate and greys, with muted status colours only where they carry meaning. Dark mode keeps its own colours. */
 html[data-role="midfield"],html[data-role="admin"]{
@@ -559,7 +559,7 @@ html[data-role="midfield"],html[data-role="admin"]{
   --accent:#2B3A4A;--accent-soft:#E9EDF1;
   --good:#2E7D5B;--good-soft:#E4F1EA;--warn:#9A6400;--warn-soft:#FAF0DA;--bad:#B42318;--bad-soft:#FBE8E6}
 html[data-role="midfield"] #main,html[data-role="admin"] #main,html[data-role="midfield"] #drawerx,html[data-role="admin"] #drawerx,html[data-role="midfield"] .sidenav,html[data-role="admin"] .sidenav,html[data-role="midfield"] .tabbar,html[data-role="admin"] .tabbar{--red:#2B3A4A;--red-dark:#1E2A36}
-html[data-role="midfield"] .bigname span,html[data-role="admin"] .bigname span{color:#D60034}
+html[data-role="midfield"] .bigname span{color:#D60034}html[data-role="admin"] .bigname span{color:#7E4B7B}
 @media (prefers-color-scheme:dark){html[data-role="frontline"]:not([data-theme="light"]){--accent:#5BC596;--accent-soft:#1D3328}html[data-role="admin"]:not([data-theme="light"]){--accent:#CEA4CC;--accent-soft:#33223A}}
 html[data-role="frontline"][data-theme="dark"]{--accent:#5BC596;--accent-soft:#1D3328}html[data-role="admin"][data-theme="dark"]{--accent:#CEA4CC;--accent-soft:#33223A}
 /* ================= Frontline shell: centred, green, bottom menu ================= */
@@ -1064,7 +1064,7 @@ document.addEventListener("change",e=>{const t=e.target.closest("[data-f]");if(!
   else if(t.dataset.f==="dist"){S.dist=t.value;if(S.dist!=="all")S.chs=(S.chs||[]).filter(c=>distOf(c)===S.dist);saveS();renderAll()}});
 
 /* each view has its own colour: Frontline green, Midfield MAD red, Admin purple (unless Admin picked a colour of their own) */
-function applyRoleTheme(){const on=SET.pal==="mad"&&!SET.hex;document.documentElement.dataset.role=on?S.role:"";const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",on?({frontline:"#1A9461",midfield:"#D60034",admin:"#D60034"})[S.role]||"#D60034":palette().red)}
+function applyRoleTheme(){const on=SET.pal==="mad"&&!SET.hex;document.documentElement.dataset.role=on?S.role:"";const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",on?({frontline:"#1A9461",midfield:"#D60034",admin:"#7E4B7B"})[S.role]||"#D60034":palette().red)}
 
 /* ===================== POINTS: the matrix that decides each chapter's points ===================== */
 const DEFAULT_RULES=[
