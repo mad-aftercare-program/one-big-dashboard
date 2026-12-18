@@ -688,7 +688,7 @@ details.more summary{list-style:none}details.more summary::-webkit-details-marke
 
   <section class="view" id="view-admin" data-id="admin" aria-labelledby="h-admin">
     <div class="page-head" data-head="admin"></div>
-    <div class="seg wrap" role="tablist" id="admTabs" aria-label="Admin sections"><button type="button" role="tab" data-a="data">Data and sync</button><button type="button" role="tab" data-a="proj">Projects</button><button type="button" role="tab" data-a="build">Builder</button><button type="button" role="tab" data-a="text">Texts</button><button type="button" role="tab" data-a="points">Points</button><button type="button" role="tab" data-a="look">Look and settings</button><button type="button" role="tab" data-a="access">Who sees what</button><button type="button" role="tab" data-a="usage">Usage</button></div>
+    <div class="seg wrap" role="tablist" id="admTabs" aria-label="Admin sections"><button type="button" role="tab" data-a="data">Data and sync</button><button type="button" role="tab" data-a="health">Health check</button><button type="button" role="tab" data-a="proj">Projects</button><button type="button" role="tab" data-a="build">Builder</button><button type="button" role="tab" data-a="text">Texts</button><button type="button" role="tab" data-a="points">Points</button><button type="button" role="tab" data-a="look">Look and settings</button><button type="button" role="tab" data-a="access">Who sees what</button><button type="button" role="tab" data-a="usage">Usage</button></div>
 
     <div id="adm-data" style="margin-top:16px"><div id="pwWarn"></div>
       <div class="card">
@@ -734,6 +734,7 @@ details.more summary{list-style:none}details.more summary::-webkit-details-marke
     <div class="card" id="logCard" style="margin-top:14px"><h3>Activity log</h3><p class="muted small">Every time the dashboard reads from the sheet (pull), writes to it (push), or the sheet updates its saved copy by itself (automatic). "Sheet" rows come from the Sync log tab, "This device" rows are what this browser did.</p><div class="btn-row" style="margin:6px 0 10px"><button class="btn" type="button" id="logRefresh">Refresh the log</button><button class="btn ghost" type="button" id="logClear">Clear this device's rows</button></div><div class="tbl"><table class="rt" id="logTbl"></table></div></div>
 </div>
 
+    <div id="adm-health" style="margin-top:16px" hidden><div id="healthBody"></div></div>
     <div id="adm-proj" style="margin-top:16px" hidden>
       <p class="lede">A new project (for example Job placement) gets its own section with no coding. Add its numbers to the <b>Projects</b> tab of the master sheet. Each project name becomes a menu item, with tiles, a chapter table and a month-by-month table.</p>
       <div class="card"><h3>How to add a project</h3><ol style="padding-left:1.2em;margin:0 0 8px;display:grid;gap:6px"><li>Open the master sheet and go to the <b>Projects</b> tab.</li><li>Add one row per number: <b>Project</b>, <b>Metric</b>, <b>Chapter</b>, <b>Month</b> (like 2026-11), <b>Value</b>, and <b>Target</b> if you have one.</li><li>Tap Sync now in Data and sync. The project appears below and in the menu.</li></ol><p class="muted small" style="margin:0">Target is for the whole programme for that month. A row with Chapter left empty or set to All is a programme-wide number.</p></div>
@@ -1291,6 +1292,57 @@ function renderConsistency(){const el=$("#csBody");if(!el)return;const sc=scopeA
   $("#wmSearch").addEventListener("input",e=>{WMQ=e.target.value;S.wmShown=20;drawWingmen(ints)});
   const wc=$("#wmChap");wc&&wc.addEventListener("change",e=>{S.wmChap=e.target.value;S.wmShown=20;drawWingmen(ints)})}
 
+/* ===================== HEALTH CHECK (Admin) =====================
+   Is the data coming through, and does it agree with its source? Each check says OK or what to look at. */
+function healthChecks(){const now=Date.now(),m=CUR,B=beats(),out=[];
+  const add=(area,title,ok,detail,items,fix)=>out.push({area,title,ok,detail,items:items||[],fix:fix||""});
+  // 1. Freshness
+  const age=D.builtAt?Math.round((now-new Date(D.builtAt).getTime())/60000):null;
+  add("Data","Dashboard data is fresh",age!=null&&age<=30,age==null?"No live data loaded on this device yet.":`Rebuilt ${age<60?age+" min":Math.round(age/60)+" h"} ago (it rebuilds every 5 minutes).`,[],"If this is more than an hour old, open the master sheet: Extensions, Apps Script, Triggers, and check the 5-minute rebuild is there.");
+  add("Data","Aftercare Beats numbers are live",B.src==="live",B.src==="live"?`Live from Beats, ${fmtD(B.asOf)}.`:`Using the snapshot from ${fmtD(B.asOf)}.`,[],"The BeatsSummary file in the master sheet's script feeds this. Check it is still there and deployed.");
+  // 2. One-on-ones
+  const wk=new Date(now-7*864e5).toISOString().slice(0,10),last7=D.interactions.filter(i=>i.date>=wk).length,thisM=D.interactions.filter(i=>i.month===m&&i.happened!==false).length,tried=D.interactions.filter(i=>i.month===m&&i.happened===false).length;
+  add("1-on-1s","Conversations are coming in",last7>0,`${last7} logged in the last 7 days. ${thisM} conversation${thisM===1?"":"s"} in ${MS(m)}, plus ${tried} attempt${tried===1?"":"s"} that did not happen.`,[],"If nothing came in for a week, check MAD Connect is working and that Wingmen are logging.");
+  const silent=D.chapters.filter(c=>D.youth.some(y=>y[1]===c&&y[2])&&!D.interactions.some(i=>i.chapter===c&&i.month===m));
+  add("1-on-1s","Every chapter with Wingmen logged this month",!silent.length,silent.length?`${silent.length} chapter${silent.length===1?"":"s"} have Wingmen but no conversation logged in ${MS(m)}.`:"All of them did.",silent);
+  const codes=new Set(D.youth.map(y=>y[0])),stray=[...new Set(D.interactions.filter(i=>i.youth&&!codes.has(i.youth)).map(i=>`${i.chapter}: ${i.youth}`))];
+  add("1-on-1s","Every conversation belongs to a known youth",!stray.length||PUB(),PUB()?"Youth codes are hidden on this device, so this check needs a connected device.":stray.length?`${stray.length} youth code${stray.length===1?"":"s"} in conversations are not in the youth list.`:"All match.",PUB()?[]:stray,"Usually a row in a MAD Connect chapter tab without a MAD code (shows as ROW-…). Add the code there.");
+  const odd=D.interactions.filter(i=>i.date&&(i.date<"2026-06-01"||i.date>new Date(now+864e5).toISOString().slice(0,10))).map(i=>`${i.chapter}: ${i.date}`);
+  add("1-on-1s","Conversation dates look right",!odd.length,odd.length?`${odd.length} conversation${odd.length===1?"":"s"} dated before June 2026 or in the future.`:"All dates are within the programme year.",odd,"Ask the Wingman to correct the date in MAD Connect.");
+  add("1-on-1s","No conversation is counted twice",true,DUPES?`${DUPES} duplicate${DUPES===1?" was":"s were"} found and counted once.`:"No duplicates found.");
+  // 3. Youth and Wingmen against Beats
+  const yDiff=B.rows.map(r=>{const n=D.youth.filter(y=>y[1]===r.ch).length;return{ch:r.ch,beats:r.total,dash:n}}).filter(x=>x.beats!==x.dash);
+  add("Youth","Youth count matches Aftercare Beats",!yDiff.length,yDiff.length?`${sum(B.rows.map(r=>r.total))} in Beats, ${D.youth.length} in MAD Connect. ${yDiff.length===1?"1 chapter differs":yDiff.length+" chapters differ"}.`:`${D.youth.length} youth in both.`,yDiff.map(x=>`${x.ch}: Beats ${x.beats}, MAD Connect ${x.dash}`),"Add the missing youth to the MAD Connect chapter tab, or update Beats.");
+  const wDiff=B.rows.map(r=>({ch:r.ch,beats:r.wmMapped,dash:D.youth.filter(y=>y[1]===r.ch&&y[2]).length})).filter(x=>x.beats!=null&&Math.abs(x.beats-x.dash)>1);
+  add("Wingmen","Wingman mapping matches Aftercare Beats",!wDiff.length,wDiff.length?`${wDiff.length===1?"1 chapter differs":wDiff.length+" chapters differ"} by more than one youth.`:"Matches within one youth per chapter.",wDiff.map(x=>`${x.ch}: Beats ${x.beats} mapped, MAD Connect ${x.dash}`),"Allocation changes in MAD Connect show within about an hour. If it stays different, update the Wingman Name column in one of the two.");
+  const ph=D.wingmen.filter(w=>w.status==="Active"&&/can.?t|not in|might|not needed|n\/a|tbd|^none$|^-+$|youth|unknown|left/i.test(w.name||"")).map(w=>`${w.chapter}: "${w.name}"`);
+  add("Wingmen","No notes typed in place of a Wingman name",!ph.length,ph.length?`${ph.length} "Wingman" entr${ph.length===1?"y is":"ies are"} really a note, and counted as active Wingm${ph.length===1?"a":"e"}n.`:"None found.",ph,"Clear the note from the Wingman Name column in the MAD Connect chapter tab.");
+  const noWm=D.chapters.filter(c=>D.youth.some(y=>y[1]===c)&&!D.wingmen.some(w=>w.chapter===c&&w.status==="Active"));
+  add("Wingmen","Every chapter has active Wingmen",!noWm.length,noWm.length?`${noWm.join(", ")} ha${noWm.length===1?"s":"ve"} youth but no active Wingman in MAD Connect.`:"All chapters do.",[]);
+  // 4. Meetings and PC attendance
+  const pm=MONTHS[Math.max(0,MONTHS.indexOf(m)-1)],noCal=D.chapters.filter(c=>!D.calendar.some(r=>r.chapter===c&&(r.month===m||r.month===pm)&&(r.ssgDate||r.acDate||r.ssgStatus||r.acStatus)));
+  add("Meetings","Every chapter has dates in the calendar",!noCal.length,noCal.length?`${noCal.length} chapter${noCal.length===1?"":"s"} have no circle or SSG in the Beats calendar for ${MS(pm)} or ${MS(m)}.`:"All chapters do.",noCal,"The chapter fills its dates in the Beats SSG Calendar.");
+  const late=scheduleItems(null).filter(x=>x.late).map(x=>`${x.ch}: ${x.type==="ac"?"circle":"SSG"} ${fmtDS(x.date)}`);
+  add("Meetings","No meeting is stuck on Scheduled",!late.length,late.length?`${late.length} meeting${late.length===1?"":"s"} passed but still say Scheduled.`:"None.",late,"Mark them Completed or Postponed in the Beats calendar.");
+  const np=noPCatt().map(o=>`${o.chapter}: ${o.type==="ac"?"circle":"SSG"} ${fmtDS(o.date)}`);
+  add("Meetings","Completed meetings have PC attendance",!np.length,np.length?`${np.length} completed meeting${np.length===1?" has":"s have"} no PC attendance pasted yet.`:"All have it.",np,"Export the attendance from PC and paste it in the master sheet: Paste - Aftercare circle or Paste - SSG, then One Big Aftercare, Add pasted attendance.");
+  const wrong=allUploads().filter(u=>(u.type==="AC"&&!u.wingmenPresent.length&&u.youthPresent>0)||(u.type==="SSG"&&!u.wingmenPresent.length&&!u.youthPresent)).map(u=>`${u.chapter}: ${u.type==="AC"?"circle":"SSG"} ${fmtDS(u.date)} (${u.wingmenPresent.length} Wingmen, ${u.youthPresent} youth)`);
+  add("Meetings","Pasted attendance looks right",!wrong.length,wrong.length?`${wrong.length} paste${wrong.length===1?" looks":"s look"} wrong: a circle with only youth, or a meeting with nobody matched.`:"All pastes look right.",wrong,"Usually an SSG export pasted in the circle tab, or names that do not match. Delete the row in PC Attendance and paste again in the right tab.");
+  const unm=allUploads().filter(u=>u.month>=pm&&u.wingmenRows>u.wingmenPresent.length+5).map(u=>`${u.chapter} ${u.type==="AC"?"circle":"SSG"} ${fmtDS(u.date)}: ${u.wingmenRows-u.wingmenPresent.length} people not matched`);
+  add("Meetings","People in PC exports are recognised",!unm.length,unm.length?`${unm.length} recent paste${unm.length===1?" has":"s have"} more than 5 people who did not match a Wingman or youth.`:"Recent pastes matched well.",unm,"Add other spellings for those Wingmen in the MAD Connect Wingmen tab, then paste again (it updates the same meeting).");
+  const noGrp=B.rows.filter(r=>!((B.ssg||{})[r.ch]||[]).length).map(r=>r.ch);
+  add("Meetings","Every chapter has SSG groups",!noGrp.length,noGrp.length?`${noGrp.join(", ")} ha${noGrp.length===1?"s":"ve"} no SSG Name filled in Beats.`:"All chapters do.",[],"Fill the SSG Name column (T) in the Beats chapter tab.");
+  return out}
+function renderHealth(){const el=$("#healthBody");if(!el)return;const H=healthChecks(),bad=H.filter(h=>!h.ok);
+  const when=new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});
+  let h=`<div class="kpis k3"><div class="stat"><b>${H.length-bad.length} of ${H.length}</b><span>checks OK</span></div><div class="stat"><b>${bad.length}</b><span>to look at</span></div><div class="stat"><b>${esc(when)}</b><span>checked on this device</span></div></div>
+   <div class="btn-row" style="margin:14px 0"><button class="btn primary" type="button" id="hcRun">Sync and check again</button><button class="btn" type="button" id="hcCopy">Copy summary</button></div>`;
+  ["Data","1-on-1s","Youth","Wingmen","Meetings"].forEach(a=>{const L=H.filter(x=>x.area===a);if(!L.length)return;
+    h+=`<div class="section"><h2>${a}</h2>${L.map(x=>`<details class="item ${x.ok?"good":"bad"}" ${x.ok?"":"open"}><summary><span class="ic ${x.ok?"good":"warn"}">${x.ok?"\u2713":"!"}</span><span><b>${esc(x.title)}</b><span class="small muted" style="display:block">${esc(x.detail)}</span></span>${x.items.length||(!x.ok&&x.fix)?CHEV:""}</summary>${x.items.length||(!x.ok&&x.fix)?`<div class="body">${x.items.length?`<ul class="list">${x.items.slice(0,40).map(t=>`<li>${esc(t)}</li>`).join("")}${x.items.length>40?`<li class="muted">and ${x.items.length-40} more</li>`:""}</ul>`:""}${!x.ok&&x.fix?`<p class="small"><b>How to fix:</b> ${esc(x.fix)}</p>`:""}</div>`:""}</details>`).join("")}</div>`});
+  el.innerHTML=h;
+  $("#hcRun").onclick=async()=>{await syncNow(false,true);renderHealth()};
+  $("#hcCopy").onclick=()=>{const t=`One Big Aftercare health check, ${when}\n${H.length-bad.length} of ${H.length} checks OK\n\n`+(bad.length?bad.map(x=>`- ${x.title}: ${x.detail}`).join("\n"):"Everything looks right.");navigator.clipboard.writeText(t).then(()=>toast("Summary copied"),()=>toast("Could not copy"))}}
+
 /* ===================== OVERVIEW ===================== */
 function overdue(){return D.calendar.flatMap(c=>[["Aftercare circle",c.acDate,c.acStatus],["SSG",c.ssgDate,c.ssgStatus]].filter(x=>x[2]==="Scheduled"&&x[1]&&daysUntil(x[1])<0).map(x=>({chapter:c.chapter,type:x[0],date:x[1],month:c.month})))}
 function noPCatt(){return D.calendar.flatMap(c=>[["ac",c.acDate,c.acStatus,c.acPC],["ssg",c.ssgDate,c.ssgStatus,c.ssgPC]].filter(x=>x[2]==="Completed"&&x[3]!=="Yes"&&!allUploads().some(u=>u.chapter===c.chapter&&u.month===c.month&&u.type===(x[0]==="ac"?"AC":"SSG"))).map(x=>({chapter:c.chapter,type:x[0],date:x[1],month:c.month})))}
@@ -1605,10 +1657,11 @@ const settingsPayload=()=>({pal:SET.pal,hex:SET.hex,title:SET.title,inc:SET.inc,
 function takeSettings(s){if(!s||typeof s!=="object")return;["pal","hex","title","inc","vis","pw","blocks","pages","projCfg","pwSet","localShare","rules"].forEach(k=>{if(s[k]!==undefined)SET[k]=s[k]});if(!Array.isArray(SET.blocks))SET.blocks=[];if(!Array.isArray(SET.pages))SET.pages=[];if(!SET.projCfg||typeof SET.projCfg!=="object")SET.projCfg={};if(s.tg)TG=Object.assign(TG,s.tg);saveSet();store.set(KEY+".tg",TG);applyPalette()}
 /* The same conversation can arrive twice: once from MAD Connect or Beats without an ID, once from the master sheet's
    one-on-one tab with an "m-" ID. Logs with a real MAD Connect ID are always kept; the rest are matched on their details. */
-function dedupeInts(list){const seen=new Set(),out=[];(list||[]).forEach(i=>{const id=String(i.id||"");
+function dedupeInts(list){DUPES=0;const seen=new Set(),out=[];(list||[]).forEach(i=>{const id=String(i.id||"");
   const real=id&&!id.startsWith("m-")&&!(PUB()&&/^i\d+$/.test(id));
   const k=real?"id:"+id:["x",i.chapter,i.youth,i.date,i.happened!==false,PUB()?i.wingman||"":(i.mode||"")].join("|");
-  if(!real&&seen.has(k))return;seen.add(k);out.push(i)});return out}
+  if(!real&&seen.has(k)){DUPES++;return}seen.add(k);out.push(i)});return out}
+let DUPES=0;
 async function syncNow(quiet,fresh){
   try{setStatus("Syncing...");const r=await api("data",{},false,!!fresh);if(!r.ok)throw new Error(r.error||"The sheet said no.");
     for(const k of ["chapters","youth","wingmen","calendar","interactions","crises","crisisLog","legacyCrises","uploads","projects"])if(Array.isArray(r.data[k]))D[k]=r.data[k];if(r.data.masterUrl)D.masterUrl=r.data.masterUrl;if(r.data.texts&&typeof r.data.texts==="object")D.texts=r.data.texts;if(Array.isArray(r.data.cheers))D.cheers=r.data.cheers;if(Array.isArray(r.data.rules))D.rules=r.data.rules;if(r.data.config&&typeof r.data.config==="object"){D.config=r.data.config;["ssg","ac","oneone"].forEach(k=>{const v=Number(r.data.config[k]);if(v>0&&v<=100)TG[k]=v});store.set(KEY+".tg",TG)}
@@ -1642,7 +1695,7 @@ setInterval(updateLive,20000);
 
 /* ===================== ADMIN: passcode, look, photos, access ===================== */
 async function sha(s){if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("mad:"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}let h=5381;for(const c of "mad:"+s)h=(h*33)^c.charCodeAt(0);return"x"+(h>>>0).toString(16)}
-function showAdm(){["data","proj","build","text","points","look","access","usage"].forEach(k=>{$("#adm-"+k).hidden=S.adm!==k});$$("#admTabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.a===S.adm));if(S.adm==="usage"&&!USG.rows)loadUsage()}
+function showAdm(){["data","health","proj","build","text","points","look","access","usage"].forEach(k=>{$("#adm-"+k).hidden=S.adm!==k});$$("#admTabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.a===S.adm));if(S.adm==="usage"&&!USG.rows)loadUsage();if(S.adm==="health")renderHealth()}
 $("#admTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.adm=b.dataset.a;showAdm()}});
 /* ---------- usage tracking: one row per page opened, sent to the sheet ---------- */
 const DEV=(()=>{let d=store.get(KEY+".dev","");if(!d){d=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);store.set(KEY+".dev",d)}return d})();
