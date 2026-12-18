@@ -1153,9 +1153,10 @@ document.addEventListener("keydown",e=>{const t=e.target.closest&&e.target.close
 
 
 function yearTiles(sc=null){const first=dataMonths()[0],ssgRows=mtgRows("ssg").filter(x=>x.st==="Completed"&&x.m<=CUR&&inL(sc,x.ch)),ssg=sum(ssgRows.map(x=>Math.max(1,ssgGroupsOf(x.ch).n))),ac=mtgRows("ac").filter(x=>x.st==="Completed"&&x.m<=CUR&&inL(sc,x.ch)).length;
+  const tried=D.interactions.filter(i=>i.happened===false&&i.month<=CUR&&inL(sc,i.chapter)).length;
   const ints=D.interactions.filter(i=>i.happened!==false&&i.month<=CUR&&inL(sc,i.chapter)),uy=new Set(ints.map(i=>i.chapter+"|"+i.youth)).size,tot=D.youth.filter(y=>inL(sc,y[1])).length,since=first?"since "+MS(first):"";
   const ssgChs=new Set(ssgRows.map(x=>x.ch)).size;
-  const K=[[ssg,"SSG meetings held",`across ${ssgChs} chapter${ssgChs===1?"":"s"}, ${since}`,"var(--red)"],[ac,"Aftercare circles held",since,"var(--green)"],[uy,"Youth reached",`${fmtP1(pct(uy,tot))} of ${tot} youth, ${since}`,"var(--purple)"],[ints.length,"Conversations logged",since,"var(--ink)"]];
+  const K=[[ssg,"SSG meetings held",`across ${ssgChs} chapter${ssgChs===1?"":"s"}, ${since}`,"var(--red)"],[ac,"Aftercare circles held",since,"var(--green)"],[uy,"Youth reached",`${fmtP1(pct(uy,tot))} of ${tot} youth, ${since}`,"var(--purple)"],[ints.length,"Conversations logged",`${since}${tried?`, plus ${tried} that did not happen`:""}`,"var(--ink)"]];
   return `<div class="tottiles">${K.map(([n,l,s,c])=>`<div class="tot" style="--c:${c}"><span>${esc(l)}</span><b>${n}</b><small>${esc(s)}</small></div>`).join("")}</div>`}
 
 /* ===================== BIG TILES ===================== */
@@ -1419,8 +1420,9 @@ function drawAge(T){const t=$("#ageTbl");if(!t)return;htmlTable(t,["Chapter",...
 function renderOneOne(){
   const only=scopeArg(),T=calc(S.month,"all",only),m=S.month,s=stat(T.ooPct,TG.oneone),p=pace(m),one=typeof only==="string";
   const ints=D.interactions.filter(i=>i.month===m&&i.happened!==false&&(inL(only,i.chapter)));
+  const tried=D.interactions.filter(i=>i.month===m&&i.happened===false&&inL(only,i.chapter)).length;
   const mapped=sum(T.rows.map(r=>r.mapped)),youth=sum(T.rows.map(r=>r.youth));
-  let h=`<div class="kpis k4"><div class="stat"><b>${T.ooN} of ${T.ooDen}</b><span>youth had a one-on-one in ${MS(m)} (${fmtP(T.ooPct)})</span></div><div class="stat"><b>${ints.length}</b><span>conversations logged</span></div><div class="stat"><b>${mapped} of ${youth}</b><span>youth have a Wingman (${fmtP(pct(mapped,youth))})</span></div><div class="stat"><b>${T.ooNeed}</b><span>more youth to reach ${TG.oneone}%</span></div></div>
+  let h=`<div class="kpis k4"><div class="stat"><b>${T.ooN} of ${T.ooDen}</b><span>youth had a one-on-one in ${MS(m)} (${fmtP(T.ooPct)})</span></div><div class="stat"><b>${ints.length}</b><span>conversations logged${tried?`, plus ${tried} attempt${tried===1?"":"s"} that did not happen`:""}</span></div><div class="stat"><b>${mapped} of ${youth}</b><span>youth have a Wingman (${fmtP(pct(mapped,youth))})</span></div><div class="stat"><b>${T.ooNeed}</b><span>more youth to reach ${TG.oneone}%</span></div></div>
    <div class="card" style="margin-top:14px"><h3>${one?esc(only)+": youth":"Youth"} with a one-on-one ${pill(s.w,s.cls)}</h3><p class="small muted" style="margin:0">${fmtP(T.ooPct)} of all youth: ${T.ooN} of ${T.ooDen}. Target ${TG.oneone}% of youth every month.${p?` Day ${p.d} of ${p.dim}.`:""}</p>${meter(T.ooPct,TG.oneone,s.c)}</div>`;
   h+=one?`<div class="card" style="margin-top:14px"><h3>Who has a Wingman</h3><p class="small muted" style="margin:0">${T.rows[0].mapped} of ${T.rows[0].youth} youth in ${esc(only)} are matched with a Wingman. Youth without one cannot have a one-on-one yet.</p>${meter(pct(T.rows[0].mapped,T.rows[0].youth),100,"var(--red)")}</div>`
    :`<div class="section grid g2"><div class="card"><h3>Youth reached, by chapter</h3>${T.rows.map(r=>tbar(r.ch,r.ooPct,TG.oneone,r.youth?`${r.oneone}/${r.youth}`:"no youth")).join("")}</div>
@@ -1601,10 +1603,16 @@ async function api(action,payload={},write=false,fresh=false){
 const setStatus=(t,bad)=>{["#syncStatus","#setStatus"].forEach(s=>{const el=$(s);if(el){el.textContent=t;el.style.color=bad?"var(--bad)":""}})};
 const settingsPayload=()=>({pal:SET.pal,hex:SET.hex,title:SET.title,inc:SET.inc,vis:SET.vis,pw:SET.pw,blocks:SET.blocks,pages:SET.pages,projCfg:SET.projCfg,pwSet:SET.pwSet,localShare:SET.localShare,rules:SET.rules,tg:TG});
 function takeSettings(s){if(!s||typeof s!=="object")return;["pal","hex","title","inc","vis","pw","blocks","pages","projCfg","pwSet","localShare","rules"].forEach(k=>{if(s[k]!==undefined)SET[k]=s[k]});if(!Array.isArray(SET.blocks))SET.blocks=[];if(!Array.isArray(SET.pages))SET.pages=[];if(!SET.projCfg||typeof SET.projCfg!=="object")SET.projCfg={};if(s.tg)TG=Object.assign(TG,s.tg);saveSet();store.set(KEY+".tg",TG);applyPalette()}
+/* The same conversation can arrive twice: once from MAD Connect or Beats without an ID, once from the master sheet's
+   one-on-one tab with an "m-" ID. Logs with a real MAD Connect ID are always kept; the rest are matched on their details. */
+function dedupeInts(list){const seen=new Set(),out=[];(list||[]).forEach(i=>{const id=String(i.id||"");
+  const real=id&&!id.startsWith("m-")&&!(PUB()&&/^i\d+$/.test(id));
+  const k=real?"id:"+id:["x",i.chapter,i.youth,i.date,i.happened!==false,PUB()?i.wingman||"":(i.mode||"")].join("|");
+  if(!real&&seen.has(k))return;seen.add(k);out.push(i)});return out}
 async function syncNow(quiet,fresh){
   try{setStatus("Syncing...");const r=await api("data",{},false,!!fresh);if(!r.ok)throw new Error(r.error||"The sheet said no.");
     for(const k of ["chapters","youth","wingmen","calendar","interactions","crises","crisisLog","legacyCrises","uploads","projects"])if(Array.isArray(r.data[k]))D[k]=r.data[k];if(r.data.masterUrl)D.masterUrl=r.data.masterUrl;if(r.data.texts&&typeof r.data.texts==="object")D.texts=r.data.texts;if(Array.isArray(r.data.cheers))D.cheers=r.data.cheers;if(Array.isArray(r.data.rules))D.rules=r.data.rules;if(r.data.config&&typeof r.data.config==="object"){D.config=r.data.config;["ssg","ac","oneone"].forEach(k=>{const v=Number(r.data.config[k]);if(v>0&&v<=100)TG[k]=v});store.set(KEY+".tg",TG)}
-    if(r.data.ageCounts)D.ageCounts=r.data.ageCounts;if(r.data.asOf)D.asOf=r.data.asOf;takeSettings(r.data.settings);
+    if(r.data.ageCounts)D.ageCounts=r.data.ageCounts;if(r.data.asOf)D.asOf=r.data.asOf;if(r.data.beats&&Array.isArray(r.data.beats.rows))D.beats=r.data.beats;D.interactions=dedupeInts(D.interactions);takeSettings(r.data.settings);
     if(S.chapter!=="all"&&!D.chapters.includes(S.chapter))S.chapter="all";
     LOCAL=LOCAL.filter(u=>!u.saved&&!D.uploads.some(x=>x.id===u.id));store.set(KEY+".uploads",LOCAL);
     D.builtAt=r.builtAt||"";D.src=r.src||"";D.syncLog=Array.isArray(r.data.syncLog)?r.data.syncLog:[];LASTSYNC=Date.now();
